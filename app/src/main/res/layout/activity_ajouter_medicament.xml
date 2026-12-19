@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bgLight"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Titre -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ajouter un médicament"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="@color/textDark"
+            android:layout_marginBottom="12dp"/>
+
+        <!-- Zone photo pointillée -->
+        <LinearLayout
+            android:id="@+id/zonePhoto"
+            android:layout_width="match_parent"
+            android:layout_height="140dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="@drawable/bg_photo_dashed"
+            android:layout_marginBottom="16dp">
+            <ImageView
+                android:id="@+id/imageMedicament"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:visibility="gone"/>
+            <TextView
+                android:id="@+id/txtAjouterPhoto"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="📷\nAjouter une photo du packaging"
+                android:gravity="center"
+                android:textColor="@color/bluePrimary"
+                android:textStyle="bold"/>
+        </LinearLayout>
+
+        <!-- Nom -->
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Nom du médicament" android:textStyle="bold" android:textColor="@color/textDark" android:layout_marginBottom="4dp"/>
+        <EditText
+            android:id="@+id/editNom"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:hint="Ex : Paracétamol"
+            android:background="@drawable/bg_field"
+            android:padding="12dp"
+            android:layout_marginBottom="12dp"/>
+
+        <!-- Dosage -->
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Dosage" android:textStyle="bold" android:textColor="@color/textDark" android:layout_marginBottom="4dp"/>
+        <EditText
+            android:id="@+id/editDosage"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:hint="Ex : 500 mg"
+            android:background="@drawable/bg_field"
+            android:padding="12dp"
+            android:layout_marginBottom="12dp"/>
+
+        <!-- Date et Heure côte à côte -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="12dp">
+
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="6dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Heure" android:textStyle="bold" android:textColor="@color/textDark" android:layout_marginBottom="4dp"/>
+                <EditText android:id="@+id/editHeure" android:layout_width="match_parent" android:layout_height="52dp"
+                    android:hint="08:00" android:background="@drawable/bg_field" android:padding="12dp" android:focusable="false"/>
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="6dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Fréquence" android:textStyle="bold" android:textColor="@color/textDark" android:layout_marginBottom="4dp"/>
+                <Spinner android:id="@+id/spinnerFrequence" android:layout_width="match_parent" android:layout_height="52dp"
+                    android:background="@drawable/bg_field" android:padding="8dp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Notes -->
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Notes (optionnel)" android:textStyle="bold" android:textColor="@color/textDark" android:layout_marginBottom="4dp"/>
+        <EditText
+            android:id="@+id/editNotes"
+            android:layout_width="match_parent"
+            android:layout_height="100dp"
+            android:hint="Ex : à prendre après le repas"
+            android:gravity="top"
+            android:background="@drawable/bg_field"
+            android:padding="12dp"
+            android:layout_marginBottom="20dp"/>
+
+        <!-- Bouton Ajouter -->
+        <Button
+            android:id="@+id/btnAjouter"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="Ajouter le médicament"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:background="@drawable/bg_button_blue"/>
+    </LinearLayout>
+</ScrollView>

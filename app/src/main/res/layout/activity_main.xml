@@ -1,19 +1,165 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".MainActivity">
+    android:background="@color/bgLight">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Hello World!"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    <!-- Contenu défilable -->
+    <ScrollView
+        android:id="@+id/scrollContenu"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@id/bottomNavContainer"
+        android:fillViewport="true">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- En-tête -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="💊 MediReminder"
+                android:textSize="26sp"
+                android:textStyle="bold"
+                android:textColor="@color/textDark"
+                android:layout_marginTop="8dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Votre assistant de prise de médicaments"
+                android:textSize="13sp"
+                android:textColor="@color/textGray"
+                android:layout_marginBottom="16dp"/>
+
+            <!-- 3 cartes statistiques -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="16dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:background="@drawable/bg_field"
+                    android:padding="12dp"
+                    android:layout_marginEnd="6dp">
+                    <TextView android:id="@+id/statTotal" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="0" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/bluePrimary"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Médicaments" android:textSize="11sp" android:textColor="@color/textGray"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:background="@drawable/bg_field"
+                    android:padding="12dp"
+                    android:layout_marginHorizontal="3dp">
+                    <TextView android:id="@+id/statPris" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="0" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/greenValidate"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Pris" android:textSize="11sp" android:textColor="@color/textGray"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:background="@drawable/bg_field"
+                    android:padding="12dp"
+                    android:layout_marginStart="6dp">
+                    <TextView android:id="@+id/statRestants" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="0" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/redReject"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="À prendre" android:textSize="11sp" android:textColor="@color/textGray"/>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Liste des rappels -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Mes rappels"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="@color/textDark"
+                android:layout_marginBottom="8dp"/>
+
+            <LinearLayout
+                android:id="@+id/containerRappels"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"/>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Bottom Navigation avec bouton + central -->
+    <LinearLayout
+        android:id="@+id/bottomNavContainer"
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:layout_alignParentBottom="true"
+        android:orientation="horizontal"
+        android:background="#FFFFFF"
+        android:elevation="12dp"
+        android:gravity="center_vertical">
+
+        <LinearLayout
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:gravity="center">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@android:drawable/ic_menu_myplaces" app:tint="@color/textGray"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Accueil" android:textSize="11sp" android:textColor="@color/textGray"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:gravity="center">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@android:drawable/ic_menu_sort_by_size" app:tint="@color/textGray"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Rappels" android:textSize="11sp" android:textColor="@color/textGray"/>
+        </LinearLayout>
+
+        <!-- Bouton central + -->
+        <FrameLayout
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:gravity="center">
+            <ImageView
+                android:id="@+id/btnPlus"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_circle_blue"
+                android:padding="14dp"
+                android:src="@android:drawable/ic_input_add"
+                app:tint="#FFFFFF"/>
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:gravity="center">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@android:drawable/ic_menu_recent_history" app:tint="@color/textGray"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Statistiques" android:textSize="11sp" android:textColor="@color/textGray"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:gravity="center">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@android:drawable/ic_menu_info_details" app:tint="@color/textGray"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Profil" android:textSize="11sp" android:textColor="@color/textGray"/>
+        </LinearLayout>
+    </LinearLayout>
+</RelativeLayout>
