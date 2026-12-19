@@ -92,6 +92,34 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- AJOUT : Intervalle entre les prises (visible si fréquence > 1) -->
+        <LinearLayout
+            android:id="@+id/zoneIntervalle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Intervalle entre les prises (heures)"
+                android:textStyle="bold"
+                android:textColor="@color/textDark"
+                android:layout_marginBottom="4dp"/>
+
+            <EditText
+                android:id="@+id/editIntervalle"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:hint="Ex : 8"
+                android:inputType="number"
+                android:maxLength="2"
+                android:background="@drawable/bg_field"
+                android:padding="12dp"/>
+        </LinearLayout>
+
         <!-- Notes -->
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="Notes (optionnel)" android:textStyle="bold" android:textColor="@color/textDark" android:layout_marginBottom="4dp"/>

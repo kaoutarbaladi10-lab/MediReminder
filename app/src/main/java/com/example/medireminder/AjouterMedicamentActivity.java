@@ -16,19 +16,21 @@ import java.util.Locale;
 
 public class AjouterMedicamentActivity extends AppCompatActivity {
 
-    private EditText editNom, editDosage, editHeure, editNotes;
+    private EditText editNom, editDosage, editHeure, editNotes, editIntervalle;
     private Spinner spinnerFrequence;
+    private LinearLayout zoneIntervalle; // AJOUT
     private ImageView imageMedicament;
     private TextView txtAjouterPhoto;
     private LinearLayout zonePhoto;
     private String heureSelectionnee = "";
     private Bitmap photoSelectionnee = null;
+    private Uri photoUriSelectionnee = null;
 
     private final ActivityResultLauncher<Intent> launcherGalerie =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                    Uri uri = result.getData().getData();
-                    imageMedicament.setImageURI(uri);
+                    photoUriSelectionnee = result.getData().getData();
+                    imageMedicament.setImageURI(photoUriSelectionnee);
                     imageMedicament.setVisibility(View.VISIBLE);
                     txtAjouterPhoto.setVisibility(View.GONE);
                 }
@@ -49,10 +51,31 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
         zonePhoto = findViewById(R.id.zonePhoto);
         Button btnAjouter = findViewById(R.id.btnAjouter);
 
+        // AJOUT : zone intervalle
+        zoneIntervalle = findViewById(R.id.zoneIntervalle);
+        editIntervalle = findViewById(R.id.editIntervalle);
+
         // Spinner fréquences
         String[] frequences = {"1 fois / jour", "2 fois / jour", "3 fois / jour", "Si besoin"};
         spinnerFrequence.setAdapter(new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_dropdown_item, frequences));
+
+        // AJOUT : afficher/masquer la zone intervalle selon la fréquence
+        spinnerFrequence.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String choix = frequences[position];
+                if (choix.startsWith("2") || choix.startsWith("3")) {
+                    zoneIntervalle.setVisibility(View.VISIBLE);
+                } else {
+                    zoneIntervalle.setVisibility(View.GONE);
+                    editIntervalle.setText("");
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) { }
+        });
 
         // Choix photo
         zonePhoto.setOnClickListener(v -> {
@@ -77,6 +100,7 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
     private void validerEtRetourner() {
         String nom = editNom.getText().toString().trim();
         String dosage = editDosage.getText().toString().trim();
+        String frequence = spinnerFrequence.getSelectedItem().toString();
 
         if (nom.isEmpty()) { editNom.setError("Nom obligatoire"); return; }
         if (dosage.isEmpty()) { editDosage.setError("Dosage obligatoire"); return; }
@@ -85,12 +109,31 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
             return;
         }
 
+        // AJOUT : validation de l'intervalle si fréquence > 1
+        int intervalle = 0;
+        if (frequence.startsWith("2") || frequence.startsWith("3")) {
+            String val = editIntervalle.getText().toString().trim();
+            if (val.isEmpty()) {
+                editIntervalle.setError("Intervalle obligatoire");
+                return;
+            }
+            intervalle = Integer.parseInt(val);
+            if (intervalle < 1 || intervalle > 24) {
+                editIntervalle.setError("Entre 1 et 24 heures");
+                return;
+            }
+        }
+
         Intent data = new Intent();
         data.putExtra("nom", nom);
         data.putExtra("dosage", dosage);
         data.putExtra("heure", heureSelectionnee);
-        data.putExtra("frequence", spinnerFrequence.getSelectedItem().toString());
+        data.putExtra("frequence", frequence);
         data.putExtra("notes", editNotes.getText().toString());
+        data.putExtra("intervalle", intervalle); // AJOUT
+        if (photoUriSelectionnee != null) {
+            data.putExtra("photoUri", photoUriSelectionnee.toString());
+        }
         setResult(RESULT_OK, data);
         finish();
     }
