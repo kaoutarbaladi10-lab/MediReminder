@@ -1,14 +1,35 @@
 package com.example.medireminder;
 
+import androidx.room.Entity;
+import androidx.room.PrimaryKey;
+
+@Entity(tableName = "medicaments")
 public class Medicament {
+
+    @PrimaryKey(autoGenerate = true)
+    private int id;
+
     private String nom;
     private String dosage;
     private String heureRappel;
     private boolean pris;
     private String frequence;
     private String notes;
-    private int intervalleHeures; // AJOUT : 0 si pas d'intervalle (1 fois/jour)
+    private int intervalleHeures;
     private String photoUri;
+
+    // Constructeur vide obligatoire pour Room
+    public Medicament() {
+
+            this.nom = "";
+            this.dosage = "";
+            this.heureRappel = "00:00";
+            this.pris = false;
+            this.frequence = "1 fois/jour";
+            this.notes = "";
+            this.intervalleHeures = 0;
+            this.photoUri = null;
+    }
 
     public Medicament(String nom, String dosage, String heureRappel) {
         this.nom = nom;
@@ -18,6 +39,11 @@ public class Medicament {
         this.intervalleHeures = 0;
         this.photoUri = null;
     }
+
+
+    // Ajout du getter/setter pour id
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
     // Getters / Setters existants...
     public String getNom() { return nom; }
@@ -38,9 +64,9 @@ public class Medicament {
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
 
-    // AJOUT
     public int getIntervalleHeures() { return intervalleHeures; }
     public void setIntervalleHeures(int intervalleHeures) { this.intervalleHeures = intervalleHeures; }
+
     public String getPhotoUri() { return photoUri; }
     public void setPhotoUri(String photoUri) { this.photoUri = photoUri; }
 }
