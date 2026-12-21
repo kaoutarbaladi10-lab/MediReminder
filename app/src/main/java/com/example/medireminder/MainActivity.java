@@ -1,10 +1,17 @@
 package com.example.medireminder;
 
+import android.app.NotificationManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.Gravity;
 import android.widget.Button;
@@ -19,12 +26,14 @@ import androidx.cardview.widget.CardView;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import android.annotation.SuppressLint;
 
 public class MainActivity extends AppCompatActivity {
 
     private LinearLayout containerRappels;
     private TextView statTotal, statPris, statRestants;
-    private List<Rappel> rappels = new ArrayList<>();
+    private final List<Rappel> rappels = new ArrayList<>();
     private MedicamentRepository repo;
 
     private final ActivityResultLauncher<Intent> launcherAjout =
@@ -40,6 +49,7 @@ public class MainActivity extends AppCompatActivity {
                     int intervalle = data.getIntExtra("intervalle", 0);
                     String uriPhoto = data.getStringExtra("photoUri");
                     String photoLocale = copierImageDansApp(uriPhoto);
+                    String dateFin = data.getStringExtra("dateFin");
 
                     final List<String> heures = calculerHeures(heure, frequence, intervalle);
 
@@ -52,6 +62,7 @@ public class MainActivity extends AppCompatActivity {
                                 m.setIntervalleHeures(intervalle);
                                 m.setPhotoUri(photoLocale);
                                 m.setPris(false);
+                                m.setDateFin(dateFin);
                                 long id = repo.insert(m);
                                 ReminderScheduler.schedule(MainActivity.this, (int) id, nom, dosage, h);
                                 Log.d("TEST_ROOM", "Insert id=" + id + " pour " + h);
@@ -81,21 +92,32 @@ public class MainActivity extends AppCompatActivity {
         btnPlus.setOnClickListener(v ->
                 launcherAjout.launch(new Intent(this, AjouterMedicamentActivity.class)));
         demanderPermissions();
+        LinearLayout navRappelsParam = findViewById(R.id.navRappelsParam);
+        navRappelsParam.setOnClickListener(v ->
+                startActivity(new Intent(this, ParametresRappelActivity.class)));
 
-        // Charger les médicaments sauvegardés au démarrage
+        chargerRappelsDepuisRoom();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
         chargerRappelsDepuisRoom();
     }
 
     private void chargerRappelsDepuisRoom() {
         new Thread(() -> {
             try {
+                String aujourdhui = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                        .format(new java.util.Date());
+                repo.supprimerExpires(aujourdhui);
                 chargerRappelsDansUi();
             } catch (Exception e) {
                 Log.e("TEST_ROOM", "Erreur chargement", e);
             }
         }).start();
-
     }
+
     private void demanderPermissions() {
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
@@ -106,8 +128,34 @@ public class MainActivity extends AppCompatActivity {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
             android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
             if (am != null && !am.canScheduleExactAlarms()) {
-                android.content.Intent intent = new android.content.Intent(
+                Intent intent = new Intent(
                         android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                startActivity(intent);
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 34) {
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm != null && !nm.canUseFullScreenIntent()) {
+                Intent intent = new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT);
+                intent.setData(Uri.parse("package:" + getPackageName()));
+                startActivity(intent);
+            }
+        }
+
+        if (android.os.Build.VERSION.SDK_INT >= 34) {
+            android.app.NotificationManager nm = getSystemService(android.app.NotificationManager.class);
+            if (nm != null && !nm.canUseFullScreenIntent()) {
+                Intent intent = new Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT);
+                intent.setData(android.net.Uri.parse("package:" + getPackageName()));
+                startActivity(intent);
+            }
+        }
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            if (!android.provider.Settings.canDrawOverlays(this)) {
+                Intent intent = new Intent(
+                        android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        android.net.Uri.parse("package:" + getPackageName())
+                );
                 startActivity(intent);
             }
         }
@@ -131,7 +179,6 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    // Calcule les heures de prise en fonction de l'heure de départ, la fréquence et l'intervalle
     private List<String> calculerHeures(String heureDepart, String frequence, int intervalle) {
         List<String> heures = new ArrayList<>();
         if (heureDepart == null || heureDepart.isEmpty()) {
@@ -154,7 +201,7 @@ public class MainActivity extends AppCompatActivity {
                 int totalMinutes = h * 60 + m + i * intervalle * 60;
                 int newH = (totalMinutes / 60) % 24;
                 int newM = totalMinutes % 60;
-                heures.add(String.format("%02d:%02d", newH, newM));
+                heures.add(String.format(Locale.getDefault(), "%02d:%02d", newH, newM));
             }
         }
         return heures;
@@ -170,6 +217,7 @@ public class MainActivity extends AppCompatActivity {
         statPris.setText(String.valueOf(pris));
         statRestants.setText(String.valueOf(total - pris));
     }
+
     private String copierImageDansApp(String uriString) {
         try {
             if (uriString == null || uriString.isEmpty()) return null;
@@ -179,7 +227,9 @@ public class MainActivity extends AppCompatActivity {
             if (input == null) return null;
 
             java.io.File dossier = new java.io.File(getFilesDir(), "photos");
-            if (!dossier.exists()) dossier.mkdirs();
+            if (!dossier.exists() && !dossier.mkdirs()) {
+                Log.e("TEST_ROOM", "Impossible de créer le dossier photos");
+            }
 
             java.io.File fichier = new java.io.File(dossier, "img_" + System.currentTimeMillis() + ".jpg");
             java.io.OutputStream output = new java.io.FileOutputStream(fichier);
@@ -197,6 +247,31 @@ public class MainActivity extends AppCompatActivity {
             Log.e("TEST_ROOM", "Erreur copie image", e);
             return null;
         }
+    }
+
+    private final BroadcastReceiver refreshReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            chargerRappelsDepuisRoom();
+        }
+    };
+
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
+    @Override
+    protected void onStart() {
+        super.onStart();
+        IntentFilter filter = new IntentFilter("com.example.medireminder.REFRESH_UI");
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(refreshReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(refreshReceiver, filter);
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        unregisterReceiver(refreshReceiver);
     }
 
     private void afficherRappel(Rappel rappel) {
@@ -288,7 +363,6 @@ public class MainActivity extends AppCompatActivity {
             }).start();
         });
 
-        // Bouton supprimer
         Button btnSuppr = new Button(this);
         btnSuppr.setText("✕");
         btnSuppr.setTextSize(12f);
@@ -308,13 +382,17 @@ public class MainActivity extends AppCompatActivity {
                     .setPositiveButton("Oui", (d, w) -> {
                         new Thread(() -> {
                             try {
-                                repo.delete(med);
-                                ReminderScheduler.cancel(MainActivity.this, med.getId());
-                                runOnUiThread(() -> {
-                                    containerRappels.removeView(card);
-                                    rappels.remove(rappel);
-                                    majStats();
-                                });
+                                for (Rappel r : rappels) {
+                                    Medicament m = r.getMedicament();
+                                    if (m.getNom().equals(med.getNom())
+                                            && m.getDosage().equals(med.getDosage())
+                                            && m.getFrequence().equals(med.getFrequence())) {
+                                        ReminderScheduler.cancel(MainActivity.this, m.getId());
+                                    }
+                                }
+                                repo.deleteByGroupe(med.getNom(), med.getDosage(), med.getFrequence());
+
+                                runOnUiThread(this::chargerRappelsDansUi);
                             } catch (Exception e) {
                                 Log.e("TEST_ROOM", "Erreur suppression", e);
                             }
@@ -340,6 +418,16 @@ public class MainActivity extends AppCompatActivity {
 
         inner.addView(ligneHaut);
         inner.addView(tvHeure);
+
+        if (med.getDateFin() != null && !med.getDateFin().isEmpty()) {
+            TextView tvFin = new TextView(this);
+            tvFin.setText("📅 Jusqu'au " + med.getDateFin());
+            tvFin.setTextSize(12f);
+            tvFin.setTextColor(Color.parseColor("#94A3B8"));
+            tvFin.setPadding(0, 4, 0, 0);
+            inner.addView(tvFin);
+        }
+
         card.addView(inner);
         containerRappels.addView(card);
     }

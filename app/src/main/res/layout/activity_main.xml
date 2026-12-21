@@ -92,6 +92,7 @@
 
             <!-- Liste des rappels -->
             <TextView
+                android:id="@+id/titreRappels"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Mes rappels"
@@ -99,6 +100,18 @@
                 android:textStyle="bold"
                 android:textColor="@color/textDark"
                 android:layout_marginBottom="8dp"/>
+
+            <!-- Message affiché si aucun rappel -->
+            <TextView
+                android:id="@+id/tvEmptyState"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Aucun rappel pour le moment.\nAppuyez sur + pour ajouter un médicament."
+                android:textSize="14sp"
+                android:textColor="@color/textGray"
+                android:gravity="center"
+                android:padding="24dp"
+                android:visibility="gone"/>
 
             <LinearLayout
                 android:id="@+id/containerRappels"
@@ -121,6 +134,7 @@
         android:gravity="center_vertical">
 
         <LinearLayout
+            android:id="@+id/navAccueil"
             android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
             android:orientation="vertical" android:gravity="center">
             <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@android:drawable/ic_menu_myplaces" app:tint="@color/textGray"/>
@@ -128,6 +142,7 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/navRappels"
             android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
             android:orientation="vertical" android:gravity="center">
             <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@android:drawable/ic_menu_sort_by_size" app:tint="@color/textGray"/>
@@ -149,6 +164,7 @@
         </FrameLayout>
 
         <LinearLayout
+            android:id="@+id/navStats"
             android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
             android:orientation="vertical" android:gravity="center">
             <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@android:drawable/ic_menu_recent_history" app:tint="@color/textGray"/>
@@ -156,10 +172,23 @@
         </LinearLayout>
 
         <LinearLayout
-            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:orientation="vertical" android:gravity="center">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@android:drawable/ic_menu_info_details" app:tint="@color/textGray"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Profil" android:textSize="11sp" android:textColor="@color/textGray"/>
+            android:id="@+id/navRappelsParam"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center">
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@android:drawable/ic_lock_idle_alarm"
+                app:tint="@color/textGray"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Rappels"
+                android:textSize="11sp"
+                android:textColor="@color/textGray"/>
         </LinearLayout>
     </LinearLayout>
 </RelativeLayout>

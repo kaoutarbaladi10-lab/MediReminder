@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="24dp"
+    android:background="#0F172A">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="⏰"
+        android:textSize="64sp"
+        android:layout_marginBottom="12dp"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="C'est l'heure de votre médicament !"
+        android:textSize="18sp"
+        android:textColor="#CBD5E1"
+        android:gravity="center"
+        android:layout_marginBottom="24dp"/>
+
+    <TextView
+        android:id="@+id/tvAlarmNom"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Médicament"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:gravity="center"
+        android:layout_marginBottom="8dp"/>
+
+    <TextView
+        android:id="@+id/tvAlarmDosage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Dosage"
+        android:textSize="18sp"
+        android:textColor="#94A3B8"
+        android:layout_marginBottom="32dp"/>
+
+    <Button
+        android:id="@+id/btnAlarmPris"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:text="✓ Marquer comme pris"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#22C55E"
+        android:layout_marginBottom="16dp"/>
+
+    <Button
+        android:id="@+id/btnAlarmReporter"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:text="Reporter de 5 minutes"
+        android:textSize="16sp"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#64748B"/>
+
+</LinearLayout>
