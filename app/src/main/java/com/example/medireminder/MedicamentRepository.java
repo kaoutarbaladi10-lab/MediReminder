@@ -15,7 +15,7 @@ public class MedicamentRepository {
         return dao.getAll();
     }
 
-    public long insert(Medicament med) {   // <-- modifié : void devient long
+    public long insert(Medicament med) {
         return dao.insert(med);
     }
 
@@ -29,5 +29,13 @@ public class MedicamentRepository {
 
     public Medicament getById(int id) {
         return dao.getById(id);
+    }
+
+    public void deleteByGroupe(String nom, String dosage, String frequence) {
+        dao.deleteByGroupe(nom, dosage, frequence);
+    }
+
+    public void supprimerExpires(String aujourdhui) {
+        dao.supprimerExpires(aujourdhui);
     }
 }

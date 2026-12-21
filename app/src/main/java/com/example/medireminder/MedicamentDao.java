@@ -15,6 +15,7 @@ public interface MedicamentDao {
 
     @Insert
     long insert(Medicament med);
+
     @Update
     void update(Medicament med);
 
@@ -23,4 +24,10 @@ public interface MedicamentDao {
 
     @Query("SELECT * FROM medicaments WHERE id = :id")
     Medicament getById(int id);
+
+    @Query("DELETE FROM medicaments WHERE nom = :nom AND dosage = :dosage AND frequence = :frequence")
+    void deleteByGroupe(String nom, String dosage, String frequence);
+
+    @Query("DELETE FROM medicaments WHERE dateFin IS NOT NULL AND dateFin != '' AND dateFin < :aujourdhui")
+    void supprimerExpires(String aujourdhui);
 }

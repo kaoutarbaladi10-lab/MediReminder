@@ -67,4 +67,42 @@ public class ReminderScheduler {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager != null) alarmManager.cancel(pending);
     }
+
+    public static void reporter(Context context, int medId, String nom, String dosage, String heure, int minutes) {
+        try {
+            Calendar calendar = Calendar.getInstance();
+            calendar.add(Calendar.MINUTE, minutes);
+
+            Intent intent = new Intent(context, ReminderReceiver.class);
+            intent.putExtra("medId", medId);
+            intent.putExtra("nom", nom);
+            intent.putExtra("dosage", dosage);
+            intent.putExtra("heure", heure);
+
+            PendingIntent pending = PendingIntent.getBroadcast(
+                    context, medId + 5000, // requestCode différent pour ne pas écraser l'alarme normale
+                    intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+            );
+
+            AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+            if (alarmManager == null) return;
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (alarmManager.canScheduleExactAlarms()) {
+                    alarmManager.setExactAndAllowWhileIdle(
+                            AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pending);
+                } else {
+                    alarmManager.setAndAllowWhileIdle(
+                            AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pending);
+                }
+            } else {
+                alarmManager.setExactAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pending);
+            }
+            Log.d("TEST_ROOM", "Report alarme id=" + medId + " dans " + minutes + " min");
+        } catch (Exception e) {
+            Log.e("TEST_ROOM", "Erreur report", e);
+        }
+    }
 }

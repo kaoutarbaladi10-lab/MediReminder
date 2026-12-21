@@ -17,18 +17,19 @@ public class Medicament {
     private String notes;
     private int intervalleHeures;
     private String photoUri;
+    private String dateFin; // format "yyyy-MM-dd", null si sans fin
 
     // Constructeur vide obligatoire pour Room
     public Medicament() {
-
-            this.nom = "";
-            this.dosage = "";
-            this.heureRappel = "00:00";
-            this.pris = false;
-            this.frequence = "1 fois/jour";
-            this.notes = "";
-            this.intervalleHeures = 0;
-            this.photoUri = null;
+        this.nom = "";
+        this.dosage = "";
+        this.heureRappel = "";
+        this.pris = false;
+        this.frequence = "1 fois/jour";
+        this.notes = "";
+        this.intervalleHeures = 0;
+        this.photoUri = null;
+        this.dateFin = null;
     }
 
     public Medicament(String nom, String dosage, String heureRappel) {
@@ -38,14 +39,12 @@ public class Medicament {
         this.pris = false;
         this.intervalleHeures = 0;
         this.photoUri = null;
+        this.dateFin = null;
     }
 
-
-    // Ajout du getter/setter pour id
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
 
-    // Getters / Setters existants...
     public String getNom() { return nom; }
     public void setNom(String nom) { this.nom = nom; }
 
@@ -69,4 +68,7 @@ public class Medicament {
 
     public String getPhotoUri() { return photoUri; }
     public void setPhotoUri(String photoUri) { this.photoUri = photoUri; }
+
+    public String getDateFin() { return dateFin; }
+    public void setDateFin(String dateFin) { this.dateFin = dateFin; }
 }

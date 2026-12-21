@@ -2,7 +2,6 @@ package com.example.medireminder;
 
 import android.app.TimePickerDialog;
 import android.content.Intent;
-import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
@@ -18,13 +17,14 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
 
     private EditText editNom, editDosage, editHeure, editNotes, editIntervalle;
     private Spinner spinnerFrequence;
-    private LinearLayout zoneIntervalle; // AJOUT
+    private LinearLayout zoneIntervalle;
     private ImageView imageMedicament;
     private TextView txtAjouterPhoto;
     private LinearLayout zonePhoto;
     private String heureSelectionnee = "";
-    private Bitmap photoSelectionnee = null;
     private Uri photoUriSelectionnee = null;
+    private Spinner spinnerDuree;
+    private EditText editDureeValeur;
 
     private final ActivityResultLauncher<Intent> launcherGalerie =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -50,8 +50,29 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
         txtAjouterPhoto = findViewById(R.id.txtAjouterPhoto);
         zonePhoto = findViewById(R.id.zonePhoto);
         Button btnAjouter = findViewById(R.id.btnAjouter);
+        spinnerDuree = findViewById(R.id.spinnerDuree);
+        editDureeValeur = findViewById(R.id.editDureeValeur);
 
-        // AJOUT : zone intervalle
+        // Spinner durée du traitement
+        String[] durees = {"Sans fin", "Jours", "Semaines", "Mois"};
+        spinnerDuree.setAdapter(new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_dropdown_item, durees));
+
+        spinnerDuree.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (position == 0) {
+                    editDureeValeur.setVisibility(View.GONE);
+                    editDureeValeur.setText("");
+                } else {
+                    editDureeValeur.setVisibility(View.VISIBLE);
+                }
+            }
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) { }
+        });
+
+        // Zone intervalle
         zoneIntervalle = findViewById(R.id.zoneIntervalle);
         editIntervalle = findViewById(R.id.editIntervalle);
 
@@ -60,7 +81,6 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
         spinnerFrequence.setAdapter(new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_dropdown_item, frequences));
 
-        // AJOUT : afficher/masquer la zone intervalle selon la fréquence
         spinnerFrequence.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
@@ -109,7 +129,7 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
             return;
         }
 
-        // AJOUT : validation de l'intervalle si fréquence > 1
+        // Validation de l'intervalle si fréquence > 1
         int intervalle = 0;
         if (frequence.startsWith("2") || frequence.startsWith("3")) {
             String val = editIntervalle.getText().toString().trim();
@@ -124,15 +144,44 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
             }
         }
 
+        // Calcul de la date de fin
+        String dateFin = null;
+        int positionDuree = spinnerDuree.getSelectedItemPosition();
+        if (positionDuree > 0) {
+            String val = editDureeValeur.getText().toString().trim();
+            if (val.isEmpty()) {
+                editDureeValeur.setError("Durée obligatoire");
+                return;
+            }
+            int valeur = Integer.parseInt(val);
+            if (valeur <= 0) {
+                editDureeValeur.setError("Valeur positive");
+                return;
+            }
+
+            Calendar cal = Calendar.getInstance();
+            switch (positionDuree) {
+                case 1: cal.add(Calendar.DAY_OF_YEAR, valeur - 1); break;
+                case 2: cal.add(Calendar.DAY_OF_YEAR, (valeur - 1) * 7); break;
+                case 3: cal.add(Calendar.MONTH, valeur); break;
+                default: break;
+            }
+            dateFin = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                    .format(cal.getTime());
+        }
+
         Intent data = new Intent();
         data.putExtra("nom", nom);
         data.putExtra("dosage", dosage);
         data.putExtra("heure", heureSelectionnee);
         data.putExtra("frequence", frequence);
         data.putExtra("notes", editNotes.getText().toString());
-        data.putExtra("intervalle", intervalle); // AJOUT
+        data.putExtra("intervalle", intervalle);
         if (photoUriSelectionnee != null) {
             data.putExtra("photoUri", photoUriSelectionnee.toString());
+        }
+        if (dateFin != null) {
+            data.putExtra("dateFin", dateFin);
         }
         setResult(RESULT_OK, data);
         finish();
