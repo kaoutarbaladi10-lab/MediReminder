@@ -1,6 +1,7 @@
 package com.example.medireminder;
 
 import android.app.KeyguardManager;
+import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
@@ -9,6 +10,7 @@ import android.util.Log;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class AlarmActivity extends AppCompatActivity {
@@ -47,15 +49,29 @@ public class AlarmActivity extends AppCompatActivity {
 
         btnPris.setOnClickListener(v -> {
             AlarmService.arreter(this);
+            annulerNotification();
             marquerCommePris();
             finish();
         });
 
         btnReporter.setOnClickListener(v -> {
             AlarmService.arreter(this);
+            annulerNotification();
+            if (medId == -1) {
+                Toast.makeText(this, "Impossible de reporter", Toast.LENGTH_SHORT).show();
+                finish();
+                return;
+            }
             ReminderScheduler.reporter(this, medId, nom, dosage, heure, 5);
+            Toast.makeText(this, "Rappel reporté dans 5 minutes", Toast.LENGTH_SHORT).show();
             finish();
         });
+    }
+
+    private void annulerNotification() {
+        NotificationManager manager =
+                (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager != null) manager.cancel(medId);
     }
 
     private void marquerCommePris() {

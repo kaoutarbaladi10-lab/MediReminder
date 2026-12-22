@@ -1,36 +1,45 @@
 package com.example.medireminder;
 
+import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.MediaStore;
 import android.view.View;
 import android.widget.*;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.Locale;
 
 public class AjouterMedicamentActivity extends AppCompatActivity {
 
-    private EditText editNom, editDosage, editHeure, editNotes, editIntervalle;
-    private Spinner spinnerFrequence;
-    private LinearLayout zoneIntervalle;
+    private EditText editNom, editDosage, editHeure, editIntervalle, editDureeValeur, editNotes;
+    private Spinner spinnerFrequence, spinnerDuree;
+    private LinearLayout zonePhoto, zoneIntervalle;
     private ImageView imageMedicament;
     private TextView txtAjouterPhoto;
-    private LinearLayout zonePhoto;
+    private Button btnAjouter;
+
     private String heureSelectionnee = "";
-    private Uri photoUriSelectionnee = null;
-    private Spinner spinnerDuree;
-    private EditText editDureeValeur;
+    private String photoUri = null;
+    private boolean modeEdition = false;
+    private int medId = -1;
+
+    // Données existantes pour le groupe en mode édition
+    private String ancienNom, ancienDosage, ancienneFrequence, ancienneHeure, ancienneDateFin, anciennePhoto, anciennesNotes;
+    private int ancienIntervalle;
 
     private final ActivityResultLauncher<Intent> launcherGalerie =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                    photoUriSelectionnee = result.getData().getData();
-                    imageMedicament.setImageURI(photoUriSelectionnee);
+                    Uri uri = result.getData().getData();
+                    photoUri = uri.toString();
+                    imageMedicament.setImageURI(uri);
                     imageMedicament.setVisibility(View.VISIBLE);
                     txtAjouterPhoto.setVisibility(View.GONE);
                 }
@@ -44,130 +53,154 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
         editNom = findViewById(R.id.editNom);
         editDosage = findViewById(R.id.editDosage);
         editHeure = findViewById(R.id.editHeure);
+        editIntervalle = findViewById(R.id.editIntervalle);
+        editDureeValeur = findViewById(R.id.editDureeValeur);
         editNotes = findViewById(R.id.editNotes);
         spinnerFrequence = findViewById(R.id.spinnerFrequence);
+        spinnerDuree = findViewById(R.id.spinnerDuree);
+        zonePhoto = findViewById(R.id.zonePhoto);
+        zoneIntervalle = findViewById(R.id.zoneIntervalle);
         imageMedicament = findViewById(R.id.imageMedicament);
         txtAjouterPhoto = findViewById(R.id.txtAjouterPhoto);
-        zonePhoto = findViewById(R.id.zonePhoto);
-        Button btnAjouter = findViewById(R.id.btnAjouter);
-        spinnerDuree = findViewById(R.id.spinnerDuree);
-        editDureeValeur = findViewById(R.id.editDureeValeur);
+        btnAjouter = findViewById(R.id.btnAjouter);
 
-        // Spinner durée du traitement
+        // Spinners
+        String[] frequences = {"1 fois/jour", "2 fois/jour", "3 fois/jour"};
+        spinnerFrequence.setAdapter(new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_dropdown_item, frequences));
+
         String[] durees = {"Sans fin", "Jours", "Semaines", "Mois"};
         spinnerDuree.setAdapter(new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_dropdown_item, durees));
 
-        spinnerDuree.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                if (position == 0) {
-                    editDureeValeur.setVisibility(View.GONE);
-                    editDureeValeur.setText("");
-                } else {
-                    editDureeValeur.setVisibility(View.VISIBLE);
-                }
-            }
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) { }
-        });
-
-        // Zone intervalle
-        zoneIntervalle = findViewById(R.id.zoneIntervalle);
-        editIntervalle = findViewById(R.id.editIntervalle);
-
-        // Spinner fréquences
-        String[] frequences = {"1 fois / jour", "2 fois / jour", "3 fois / jour", "Si besoin"};
-        spinnerFrequence.setAdapter(new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_dropdown_item, frequences));
-
+        // Afficher/masquer l'intervalle selon la fréquence
         spinnerFrequence.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                String choix = frequences[position];
-                if (choix.startsWith("2") || choix.startsWith("3")) {
-                    zoneIntervalle.setVisibility(View.VISIBLE);
-                } else {
+                if (position == 0) {
                     zoneIntervalle.setVisibility(View.GONE);
                     editIntervalle.setText("");
+                } else {
+                    zoneIntervalle.setVisibility(View.VISIBLE);
                 }
             }
-
             @Override
-            public void onNothingSelected(AdapterView<?> parent) { }
+            public void onNothingSelected(AdapterView<?> parent) {}
         });
 
-        // Choix photo
+        // Photo
         zonePhoto.setOnClickListener(v -> {
-            Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+            Intent intent = new Intent(Intent.ACTION_PICK,
+                    android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
             launcherGalerie.launch(intent);
         });
 
-        // Choix heure
+        // Heure
         editHeure.setOnClickListener(v -> {
             Calendar c = Calendar.getInstance();
-            TimePickerDialog dialog = new TimePickerDialog(this, (view, h, m) -> {
-                heureSelectionnee = String.format(Locale.FRANCE, "%02d:%02d", h, m);
+            int h = c.get(Calendar.HOUR_OF_DAY);
+            int m = c.get(Calendar.MINUTE);
+            if (!heureSelectionnee.isEmpty()) {
+                String[] parts = heureSelectionnee.split(":");
+                h = Integer.parseInt(parts[0]);
+                m = Integer.parseInt(parts[1]);
+            }
+            new TimePickerDialog(this, (view, hourOfDay, minute) -> {
+                heureSelectionnee = String.format(Locale.FRANCE, "%02d:%02d", hourOfDay, minute);
                 editHeure.setText(heureSelectionnee);
-            }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), true);
-            dialog.show();
+            }, h, m, true).show();
         });
 
-        // Ajouter
-        btnAjouter.setOnClickListener(v -> validerEtRetourner());
+        // Mode édition ?
+        Intent intent = getIntent();
+        modeEdition = intent.getBooleanExtra("modeEdition", false);
+        if (modeEdition) {
+            medId = intent.getIntExtra("medId", -1);
+            ancienNom = intent.getStringExtra("nom");
+            ancienDosage = intent.getStringExtra("dosage");
+            ancienneFrequence = intent.getStringExtra("frequence");
+            ancienneHeure = intent.getStringExtra("heure");
+            ancienIntervalle = intent.getIntExtra("intervalle", 0);
+            ancienneDateFin = intent.getStringExtra("dateFin");
+            anciennePhoto = intent.getStringExtra("photoUri");
+            anciennesNotes = intent.getStringExtra("notes");
+
+            ((TextView) findViewById(R.id.tvTitreAjout)).setText("Modifier un médicament");
+            btnAjouter.setText("Enregistrer les modifications");
+
+            editNom.setText(ancienNom);
+            editDosage.setText(ancienDosage);
+            heureSelectionnee = ancienneHeure;
+            editHeure.setText(ancienneHeure);
+            editNotes.setText(anciennesNotes);
+
+            // Spinner fréquence
+            for (int i = 0; i < frequences.length; i++) {
+                if (frequences[i].equals(ancienneFrequence)) {
+                    spinnerFrequence.setSelection(i);
+                    break;
+                }
+            }
+            if (ancienIntervalle > 0) {
+                zoneIntervalle.setVisibility(View.VISIBLE);
+                editIntervalle.setText(String.valueOf(ancienIntervalle));
+            }
+
+            if (ancienneDateFin != null && !ancienneDateFin.isEmpty()) {
+                spinnerDuree.setSelection(1);
+                editDureeValeur.setText(ancienneDateFin);
+            }
+
+            if (anciennePhoto != null && !anciennePhoto.isEmpty()) {
+                photoUri = anciennePhoto;
+                imageMedicament.setImageURI(Uri.fromFile(new java.io.File(anciennePhoto)));
+                imageMedicament.setVisibility(View.VISIBLE);
+                txtAjouterPhoto.setVisibility(View.GONE);
+            }
+        }
+
+        btnAjouter.setOnClickListener(v -> valider());
     }
 
-    private void validerEtRetourner() {
+    private void valider() {
         String nom = editNom.getText().toString().trim();
         String dosage = editDosage.getText().toString().trim();
-        String frequence = spinnerFrequence.getSelectedItem().toString();
 
         if (nom.isEmpty()) { editNom.setError("Nom obligatoire"); return; }
         if (dosage.isEmpty()) { editDosage.setError("Dosage obligatoire"); return; }
         if (heureSelectionnee.isEmpty()) {
-            Toast.makeText(this, "Choisir une heure de rappel", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Choisir une heure", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // Validation de l'intervalle si fréquence > 1
+        String frequence = spinnerFrequence.getSelectedItem().toString();
         int intervalle = 0;
-        if (frequence.startsWith("2") || frequence.startsWith("3")) {
-            String val = editIntervalle.getText().toString().trim();
-            if (val.isEmpty()) {
+        if (!frequence.equals("1 fois/jour")) {
+            String interStr = editIntervalle.getText().toString().trim();
+            if (interStr.isEmpty()) {
                 editIntervalle.setError("Intervalle obligatoire");
                 return;
             }
-            intervalle = Integer.parseInt(val);
-            if (intervalle < 1 || intervalle > 24) {
+            intervalle = Integer.parseInt(interStr);
+            if (intervalle <= 0 || intervalle > 24) {
                 editIntervalle.setError("Entre 1 et 24 heures");
                 return;
             }
         }
 
-        // Calcul de la date de fin
         String dateFin = null;
-        int positionDuree = spinnerDuree.getSelectedItemPosition();
-        if (positionDuree > 0) {
+        int dureePos = spinnerDuree.getSelectedItemPosition();
+        if (dureePos > 0) {
             String val = editDureeValeur.getText().toString().trim();
-            if (val.isEmpty()) {
-                editDureeValeur.setError("Durée obligatoire");
-                return;
+            if (!val.isEmpty()) {
+                int nb = Integer.parseInt(val);
+                Calendar cal = Calendar.getInstance();
+                if (dureePos == 1) cal.add(Calendar.DAY_OF_YEAR, nb);
+                else if (dureePos == 2) cal.add(Calendar.WEEK_OF_YEAR, nb);
+                else cal.add(Calendar.MONTH, nb);
+                dateFin = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                        .format(cal.getTime());
             }
-            int valeur = Integer.parseInt(val);
-            if (valeur <= 0) {
-                editDureeValeur.setError("Valeur positive");
-                return;
-            }
-
-            Calendar cal = Calendar.getInstance();
-            switch (positionDuree) {
-                case 1: cal.add(Calendar.DAY_OF_YEAR, valeur - 1); break;
-                case 2: cal.add(Calendar.DAY_OF_YEAR, (valeur - 1) * 7); break;
-                case 3: cal.add(Calendar.MONTH, valeur); break;
-                default: break;
-            }
-            dateFin = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-                    .format(cal.getTime());
         }
 
         Intent data = new Intent();
@@ -175,14 +208,20 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
         data.putExtra("dosage", dosage);
         data.putExtra("heure", heureSelectionnee);
         data.putExtra("frequence", frequence);
-        data.putExtra("notes", editNotes.getText().toString());
         data.putExtra("intervalle", intervalle);
-        if (photoUriSelectionnee != null) {
-            data.putExtra("photoUri", photoUriSelectionnee.toString());
+        data.putExtra("notes", editNotes.getText().toString());
+        data.putExtra("photoUri", photoUri);
+        data.putExtra("dateFin", dateFin);
+
+        if (modeEdition) {
+            data.putExtra("modeEdition", true);
+            data.putExtra("medId", medId);
+            data.putExtra("ancienNom", ancienNom);
+            data.putExtra("ancienDosage", ancienDosage);
+            data.putExtra("ancienneFrequence", ancienneFrequence);
+            data.putExtra("ancienIntervalle", ancienIntervalle);
         }
-        if (dateFin != null) {
-            data.putExtra("dateFin", dateFin);
-        }
+
         setResult(RESULT_OK, data);
         finish();
     }
