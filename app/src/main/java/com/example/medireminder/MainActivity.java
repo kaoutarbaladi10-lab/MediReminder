@@ -40,6 +40,7 @@ public class MainActivity extends AppCompatActivity {
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                     Intent data = result.getData();
+                    boolean modeEdition = data.getBooleanExtra("modeEdition", false);
 
                     String nom = data.getStringExtra("nom");
                     String dosage = data.getStringExtra("dosage");
@@ -48,31 +49,80 @@ public class MainActivity extends AppCompatActivity {
                     String notes = data.getStringExtra("notes");
                     int intervalle = data.getIntExtra("intervalle", 0);
                     String uriPhoto = data.getStringExtra("photoUri");
-                    String photoLocale = copierImageDansApp(uriPhoto);
                     String dateFin = data.getStringExtra("dateFin");
 
-                    final List<String> heures = calculerHeures(heure, frequence, intervalle);
+                    if (modeEdition) {
+                        // MODIFICATION
+                        String ancienNom = data.getStringExtra("ancienNom");
+                        String ancienDosage = data.getStringExtra("ancienDosage");
+                        String ancienneFrequence = data.getStringExtra("ancienneFrequence");
+                        int ancienIntervalle = data.getIntExtra("ancienIntervalle", 0);
+                        String photoLocale = uriPhoto != null && !uriPhoto.startsWith("/")
+                                ? copierImageDansApp(uriPhoto) : uriPhoto;
 
-                    new Thread(() -> {
-                        try {
-                            for (String h : heures) {
-                                Medicament m = new Medicament(nom, dosage, h);
-                                m.setFrequence(frequence);
-                                m.setNotes(notes);
-                                m.setIntervalleHeures(intervalle);
-                                m.setPhotoUri(photoLocale);
-                                m.setPris(false);
-                                m.setDateFin(dateFin);
-                                long id = repo.insert(m);
-                                ReminderScheduler.schedule(MainActivity.this, (int) id, nom, dosage, h);
-                                Log.d("TEST_ROOM", "Insert id=" + id + " pour " + h);
+                        final List<String> heures = calculerHeures(heure, frequence, intervalle);
+
+                        new Thread(() -> {
+                            try {
+                                // 1. Annuler ANCIENNES alarmes du groupe
+                                List<Medicament> tous = repo.getAll();
+                                for (Medicament m : tous) {
+                                    if (m.getNom().equals(ancienNom)
+                                            && m.getDosage().equals(ancienDosage)
+                                            && m.getFrequence().equals(ancienneFrequence)) {
+                                        ReminderScheduler.cancel(MainActivity.this, m.getId());
+                                        Log.d("TEST_ROOM", "Annulée alarme id=" + m.getId());
+                                    }
+                                }
+
+                                // 2. Supprimer ANCIENNES lignes du groupe
+                                repo.deleteByGroupe(ancienNom, ancienDosage, ancienneFrequence);
+
+                                // 3. Insérer NOUVELLES lignes et reprogrammer
+                                for (String h : heures) {
+                                    Medicament m = new Medicament(nom, dosage, h);
+                                    m.setFrequence(frequence);
+                                    m.setNotes(notes);
+                                    m.setIntervalleHeures(intervalle);
+                                    m.setPhotoUri(photoLocale);
+                                    m.setPris(false);
+                                    m.setDateFin(dateFin);
+                                    long id = repo.insert(m);
+                                    ReminderScheduler.schedule(MainActivity.this, (int) id, nom, dosage, h);
+                                    Log.d("TEST_ROOM", "Nouvelle id=" + id + " pour " + h);
+                                }
+
+                                chargerRappelsDansUi();
+                            } catch (Exception e) {
+                                Log.e("TEST_ROOM", "Erreur modification", e);
                             }
+                        }).start();
 
-                            chargerRappelsDansUi();
-                        } catch (Exception e) {
-                            Log.e("TEST_ROOM", "Erreur sauvegarde", e);
-                        }
-                    }).start();
+                    } else {
+                        // AJOUT NORMAL
+                        String photoLocale = copierImageDansApp(uriPhoto);
+                        final List<String> heures = calculerHeures(heure, frequence, intervalle);
+
+                        new Thread(() -> {
+                            try {
+                                for (String h : heures) {
+                                    Medicament m = new Medicament(nom, dosage, h);
+                                    m.setFrequence(frequence);
+                                    m.setNotes(notes);
+                                    m.setIntervalleHeures(intervalle);
+                                    m.setPhotoUri(photoLocale);
+                                    m.setPris(false);
+                                    m.setDateFin(dateFin);
+                                    long id = repo.insert(m);
+                                    ReminderScheduler.schedule(MainActivity.this, (int) id, nom, dosage, h);
+                                    Log.d("TEST_ROOM", "Insert id=" + id + " pour " + h);
+                                }
+                                chargerRappelsDansUi();
+                            } catch (Exception e) {
+                                Log.e("TEST_ROOM", "Erreur sauvegarde", e);
+                            }
+                        }).start();
+                    }
                 }
             });
 
@@ -85,13 +135,14 @@ public class MainActivity extends AppCompatActivity {
         statTotal = findViewById(R.id.statTotal);
         statPris = findViewById(R.id.statPris);
         statRestants = findViewById(R.id.statRestants);
-
         repo = new MedicamentRepository(getApplicationContext());
 
         ImageView btnPlus = findViewById(R.id.btnPlus);
         btnPlus.setOnClickListener(v ->
                 launcherAjout.launch(new Intent(this, AjouterMedicamentActivity.class)));
+
         demanderPermissions();
+
         LinearLayout navRappelsParam = findViewById(R.id.navRappelsParam);
         navRappelsParam.setOnClickListener(v ->
                 startActivity(new Intent(this, ParametresRappelActivity.class)));
@@ -119,18 +170,16 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void demanderPermissions() {
-        if (android.os.Build.VERSION.SDK_INT >= 33) {
+        if (Build.VERSION.SDK_INT >= 33) {
             if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
                     != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1001);
             }
         }
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
             if (am != null && !am.canScheduleExactAlarms()) {
-                Intent intent = new Intent(
-                        android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
-                startActivity(intent);
+                startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM));
             }
         }
         if (Build.VERSION.SDK_INT >= 34) {
@@ -141,21 +190,10 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         }
-
-        if (android.os.Build.VERSION.SDK_INT >= 34) {
-            android.app.NotificationManager nm = getSystemService(android.app.NotificationManager.class);
-            if (nm != null && !nm.canUseFullScreenIntent()) {
-                Intent intent = new Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT);
-                intent.setData(android.net.Uri.parse("package:" + getPackageName()));
-                startActivity(intent);
-            }
-        }
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-            if (!android.provider.Settings.canDrawOverlays(this)) {
-                Intent intent = new Intent(
-                        android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        android.net.Uri.parse("package:" + getPackageName())
-                );
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (!Settings.canDrawOverlays(this)) {
+                Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:" + getPackageName()));
                 startActivity(intent);
             }
         }
@@ -181,9 +219,7 @@ public class MainActivity extends AppCompatActivity {
 
     private List<String> calculerHeures(String heureDepart, String frequence, int intervalle) {
         List<String> heures = new ArrayList<>();
-        if (heureDepart == null || heureDepart.isEmpty()) {
-            return heures;
-        }
+        if (heureDepart == null || heureDepart.isEmpty()) return heures;
         heures.add(heureDepart);
 
         int nbPrises = 1;
@@ -196,7 +232,6 @@ public class MainActivity extends AppCompatActivity {
             String[] parts = heureDepart.split(":");
             int h = Integer.parseInt(parts[0]);
             int m = Integer.parseInt(parts[1]);
-
             for (int i = 1; i < nbPrises; i++) {
                 int totalMinutes = h * 60 + m + i * intervalle * 60;
                 int newH = (totalMinutes / 60) % 24;
@@ -210,9 +245,7 @@ public class MainActivity extends AppCompatActivity {
     private void majStats() {
         int total = rappels.size();
         int pris = 0;
-        for (Rappel r : rappels) {
-            if (r.isPris()) pris++;
-        }
+        for (Rappel r : rappels) if (r.isPris()) pris++;
         statTotal.setText(String.valueOf(total));
         statPris.setText(String.valueOf(pris));
         statRestants.setText(String.valueOf(total - pris));
@@ -221,8 +254,7 @@ public class MainActivity extends AppCompatActivity {
     private String copierImageDansApp(String uriString) {
         try {
             if (uriString == null || uriString.isEmpty()) return null;
-
-            android.net.Uri uri = android.net.Uri.parse(uriString);
+            Uri uri = Uri.parse(uriString);
             java.io.InputStream input = getContentResolver().openInputStream(uri);
             if (input == null) return null;
 
@@ -230,18 +262,13 @@ public class MainActivity extends AppCompatActivity {
             if (!dossier.exists() && !dossier.mkdirs()) {
                 Log.e("TEST_ROOM", "Impossible de créer le dossier photos");
             }
-
             java.io.File fichier = new java.io.File(dossier, "img_" + System.currentTimeMillis() + ".jpg");
-            java.io.OutputStream output = new java.io.FileOutputStream(fichier);
-
+            java.io.FileOutputStream output = new java.io.FileOutputStream(fichier);
             byte[] buffer = new byte[4096];
             int len;
-            while ((len = input.read(buffer)) > 0) {
-                output.write(buffer, 0, len);
-            }
+            while ((len = input.read(buffer)) > 0) output.write(buffer, 0, len);
             output.close();
             input.close();
-
             return fichier.getAbsolutePath();
         } catch (Exception e) {
             Log.e("TEST_ROOM", "Erreur copie image", e);
@@ -261,7 +288,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         IntentFilter filter = new IntentFilter("com.example.medireminder.REFRESH_UI");
-        if (android.os.Build.VERSION.SDK_INT >= 33) {
+        if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(refreshReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
         } else {
             registerReceiver(refreshReceiver, filter);
@@ -284,8 +311,7 @@ public class MainActivity extends AppCompatActivity {
         card.setLayoutParams(cp);
         card.setRadius(18f);
         card.setCardElevation(4f);
-        card.setCardBackgroundColor(rappel.isPris()
-                ? Color.parseColor("#F0FDF4") : Color.WHITE);
+        card.setCardBackgroundColor(rappel.isPris() ? Color.parseColor("#F0FDF4") : Color.WHITE);
 
         LinearLayout inner = new LinearLayout(this);
         inner.setOrientation(LinearLayout.VERTICAL);
@@ -303,14 +329,10 @@ public class MainActivity extends AppCompatActivity {
                 imgParams.setMargins(0, 0, 16, 0);
                 imageMed.setLayoutParams(imgParams);
                 imageMed.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                try {
-                    imageMed.setImageURI(android.net.Uri.fromFile(new java.io.File(med.getPhotoUri())));
-                } catch (Exception e) {
-                    Log.e("TEST_ROOM", "Image introuvable", e);
-                }
+                imageMed.setImageURI(Uri.fromFile(new java.io.File(med.getPhotoUri())));
                 ligneHaut.addView(imageMed);
             } catch (Exception e) {
-                Log.e("TEST_ROOM", "Image non accessible, ignorée", e);
+                Log.e("TEST_ROOM", "Image non accessible", e);
             }
         }
 
@@ -322,19 +344,30 @@ public class MainActivity extends AppCompatActivity {
         LinearLayout.LayoutParams nomParams = new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         tvNom.setLayoutParams(nomParams);
-
         if (rappel.isPris()) {
             tvNom.setPaintFlags(tvNom.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
         }
+
+        // Bouton Modifier
+        Button btnModifier = new Button(this);
+        btnModifier.setText("✎");
+        btnModifier.setTextSize(14f);
+        btnModifier.setAllCaps(false);
+        btnModifier.setPadding(16, 0, 16, 0);
+        btnModifier.setBackgroundColor(Color.parseColor("#F59E0B"));
+        btnModifier.setTextColor(Color.WHITE);
+        btnModifier.setMinHeight(0);
+        btnModifier.setMinimumHeight(0);
+        btnModifier.setMinWidth(0);
+        btnModifier.setMinimumWidth(0);
+        btnModifier.setOnClickListener(v -> ouvrirEdition(med));
 
         Button btnPris = new Button(this);
         btnPris.setText(rappel.isPris() ? "✓ Pris" : "Marquer pris");
         btnPris.setTextSize(12f);
         btnPris.setAllCaps(false);
         btnPris.setPadding(24, 0, 24, 0);
-        btnPris.setBackgroundColor(rappel.isPris()
-                ? Color.parseColor("#22C55E")
-                : Color.parseColor("#2563EB"));
+        btnPris.setBackgroundColor(rappel.isPris() ? Color.parseColor("#22C55E") : Color.parseColor("#2563EB"));
         btnPris.setTextColor(Color.WHITE);
         btnPris.setEnabled(!rappel.isPris());
         btnPris.setMinHeight(0);
@@ -345,18 +378,15 @@ public class MainActivity extends AppCompatActivity {
         btnPris.setOnClickListener(v -> {
             rappel.setPris(true);
             med.setPris(true);
-
             btnPris.setText("✓ Pris");
             btnPris.setBackgroundColor(Color.parseColor("#22C55E"));
             btnPris.setEnabled(false);
             card.setCardBackgroundColor(Color.parseColor("#F0FDF4"));
             tvNom.setPaintFlags(tvNom.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
             majStats();
-
             new Thread(() -> {
                 try {
                     repo.update(med);
-                    Log.d("TEST_ROOM", "Update id=" + med.getId() + " pris=true");
                 } catch (Exception e) {
                     Log.e("TEST_ROOM", "Erreur update", e);
                 }
@@ -391,7 +421,6 @@ public class MainActivity extends AppCompatActivity {
                                     }
                                 }
                                 repo.deleteByGroupe(med.getNom(), med.getDosage(), med.getFrequence());
-
                                 runOnUiThread(this::chargerRappelsDansUi);
                             } catch (Exception e) {
                                 Log.e("TEST_ROOM", "Erreur suppression", e);
@@ -403,6 +432,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         ligneHaut.addView(tvNom);
+        ligneHaut.addView(btnModifier);
         ligneHaut.addView(btnPris);
         ligneHaut.addView(btnSuppr);
 
@@ -430,5 +460,20 @@ public class MainActivity extends AppCompatActivity {
 
         card.addView(inner);
         containerRappels.addView(card);
+    }
+
+    private void ouvrirEdition(Medicament med) {
+        Intent intent = new Intent(this, AjouterMedicamentActivity.class);
+        intent.putExtra("modeEdition", true);
+        intent.putExtra("medId", med.getId());
+        intent.putExtra("nom", med.getNom());
+        intent.putExtra("dosage", med.getDosage());
+        intent.putExtra("frequence", med.getFrequence());
+        intent.putExtra("heure", med.getHeureRappel());
+        intent.putExtra("intervalle", med.getIntervalleHeures());
+        intent.putExtra("dateFin", med.getDateFin());
+        intent.putExtra("photoUri", med.getPhotoUri());
+        intent.putExtra("notes", med.getNotes());
+        launcherAjout.launch(intent);
     }
 }

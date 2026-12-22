@@ -11,8 +11,9 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Titre -->
+        <!-- Titre (ID ajouté pour le mode Modification) -->
         <TextView
+            android:id="@+id/tvTitreAjout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Ajouter un médicament"
@@ -92,7 +93,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- AJOUT : Intervalle entre les prises (visible si fréquence > 1) -->
+        <!-- Intervalle entre les prises (visible si fréquence > 1) -->
         <LinearLayout
             android:id="@+id/zoneIntervalle"
             android:layout_width="match_parent"
@@ -170,7 +171,7 @@
             android:padding="12dp"
             android:layout_marginBottom="20dp"/>
 
-        <!-- Bouton Ajouter -->
+        <!-- Bouton Ajouter / Enregistrer -->
         <Button
             android:id="@+id/btnAjouter"
             android:layout_width="match_parent"

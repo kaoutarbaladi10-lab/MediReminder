@@ -17,9 +17,8 @@ public class Medicament {
     private String notes;
     private int intervalleHeures;
     private String photoUri;
-    private String dateFin; // format "yyyy-MM-dd", null si sans fin
+    private String dateFin;
 
-    // Constructeur vide obligatoire pour Room
     public Medicament() {
         this.nom = "";
         this.dosage = "";

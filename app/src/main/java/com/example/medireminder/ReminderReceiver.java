@@ -45,6 +45,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         String nom = intent.getStringExtra("nom");
         String dosage = intent.getStringExtra("dosage");
         String heure = intent.getStringExtra("heure");
+        boolean isReport = intent.getBooleanExtra("isReport", false);
 
         new Thread(() -> {
             try {
@@ -83,7 +84,12 @@ public class ReminderReceiver extends BroadcastReceiver {
                     NotificationHelper.showNotification(context, medId, nom, dosage, heure);
                 }
 
-                ReminderScheduler.schedule(context, medId, nom, dosage, heure);
+                // IMPORTANT : si c'était un report, on ne replanifie PAS l'alarme normale maintenant
+                // (elle est déjà programmée pour le lendemain par l'appel précédent)
+                if (!isReport) {
+                    ReminderScheduler.schedule(context, medId, nom, dosage, heure);
+                }
+
             } catch (Exception e) {
                 Log.e("TEST_ROOM", "Erreur receiver", e);
             }
