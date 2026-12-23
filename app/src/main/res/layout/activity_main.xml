@@ -122,73 +122,82 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- Bottom Navigation avec bouton + central -->
+    <!-- Bottom Navigation avec 3 boutons centrés -->
     <LinearLayout
         android:id="@+id/bottomNavContainer"
         android:layout_width="match_parent"
-        android:layout_height="72dp"
+        android:layout_height="76dp"
         android:layout_alignParentBottom="true"
         android:orientation="horizontal"
         android:background="#FFFFFF"
         android:elevation="12dp"
         android:gravity="center_vertical">
 
+        <!-- ⚙️ Paramètres (gauche) -->
         <LinearLayout
-            android:id="@+id/navAccueil"
-            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:orientation="vertical" android:gravity="center">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@android:drawable/ic_menu_myplaces" app:tint="@color/textGray"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Accueil" android:textSize="11sp" android:textColor="@color/textGray"/>
+            android:id="@+id/navParametres"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:src="@android:drawable/ic_menu_preferences"
+                app:tint="@color/textGray"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Paramètres"
+                android:textSize="11sp"
+                android:textColor="@color/textGray"/>
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/navRappels"
-            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:orientation="vertical" android:gravity="center">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@android:drawable/ic_menu_sort_by_size" app:tint="@color/textGray"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Rappels" android:textSize="11sp" android:textColor="@color/textGray"/>
-        </LinearLayout>
-
-        <!-- Bouton central + -->
+        <!-- ➕ Ajouter (centre, parfaitement centré) -->
         <FrameLayout
-            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
             android:gravity="center">
+
             <ImageView
                 android:id="@+id/btnPlus"
-                android:layout_width="56dp"
-                android:layout_height="56dp"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:layout_gravity="center"
                 android:background="@drawable/bg_circle_blue"
                 android:padding="14dp"
                 android:src="@android:drawable/ic_input_add"
                 app:tint="#FFFFFF"/>
         </FrameLayout>
 
+        <!-- 🔔 Rappels (droite) -->
         <LinearLayout
-            android:id="@+id/navStats"
-            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:orientation="vertical" android:gravity="center">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@android:drawable/ic_menu_recent_history" app:tint="@color/textGray"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Statistiques" android:textSize="11sp" android:textColor="@color/textGray"/>
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/navRappelsParam"
+            android:id="@+id/navRappels"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:gravity="center">
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true">
             <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
                 android:src="@android:drawable/ic_lock_idle_alarm"
                 app:tint="@color/textGray"/>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:text="Rappels"
                 android:textSize="11sp"
                 android:textColor="@color/textGray"/>
         </LinearLayout>
+
     </LinearLayout>
 </RelativeLayout>

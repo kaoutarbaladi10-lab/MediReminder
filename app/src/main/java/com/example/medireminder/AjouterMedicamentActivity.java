@@ -1,6 +1,5 @@
 package com.example.medireminder;
 
-import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.net.Uri;
@@ -13,12 +12,11 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.Locale;
 
 public class AjouterMedicamentActivity extends AppCompatActivity {
 
-    private EditText editNom, editDosage, editHeure, editIntervalle, editDureeValeur, editNotes;
+    private EditText editNom, editDosage, editHeure, editIntervalle, editDureeValeur, editNotes, editStock;
     private Spinner spinnerFrequence, spinnerDuree;
     private LinearLayout zonePhoto, zoneIntervalle;
     private ImageView imageMedicament;
@@ -29,8 +27,8 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
     private String photoUri = null;
     private boolean modeEdition = false;
     private int medId = -1;
+    private int stockExistant = 20;
 
-    // Données existantes pour le groupe en mode édition
     private String ancienNom, ancienDosage, ancienneFrequence, ancienneHeure, ancienneDateFin, anciennePhoto, anciennesNotes;
     private int ancienIntervalle;
 
@@ -56,6 +54,7 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
         editIntervalle = findViewById(R.id.editIntervalle);
         editDureeValeur = findViewById(R.id.editDureeValeur);
         editNotes = findViewById(R.id.editNotes);
+        editStock = findViewById(R.id.editStock);   // 👈 NOUVEAU
         spinnerFrequence = findViewById(R.id.spinnerFrequence);
         spinnerDuree = findViewById(R.id.spinnerDuree);
         zonePhoto = findViewById(R.id.zonePhoto);
@@ -64,7 +63,6 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
         txtAjouterPhoto = findViewById(R.id.txtAjouterPhoto);
         btnAjouter = findViewById(R.id.btnAjouter);
 
-        // Spinners
         String[] frequences = {"1 fois/jour", "2 fois/jour", "3 fois/jour"};
         spinnerFrequence.setAdapter(new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_dropdown_item, frequences));
@@ -73,7 +71,6 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
         spinnerDuree.setAdapter(new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_dropdown_item, durees));
 
-        // Afficher/masquer l'intervalle selon la fréquence
         spinnerFrequence.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
@@ -88,14 +85,12 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
             public void onNothingSelected(AdapterView<?> parent) {}
         });
 
-        // Photo
         zonePhoto.setOnClickListener(v -> {
             Intent intent = new Intent(Intent.ACTION_PICK,
                     android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
             launcherGalerie.launch(intent);
         });
 
-        // Heure
         editHeure.setOnClickListener(v -> {
             Calendar c = Calendar.getInstance();
             int h = c.get(Calendar.HOUR_OF_DAY);
@@ -111,7 +106,6 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
             }, h, m, true).show();
         });
 
-        // Mode édition ?
         Intent intent = getIntent();
         modeEdition = intent.getBooleanExtra("modeEdition", false);
         if (modeEdition) {
@@ -124,6 +118,7 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
             ancienneDateFin = intent.getStringExtra("dateFin");
             anciennePhoto = intent.getStringExtra("photoUri");
             anciennesNotes = intent.getStringExtra("notes");
+            stockExistant = intent.getIntExtra("stock", 20);   // 👈 NOUVEAU
 
             ((TextView) findViewById(R.id.tvTitreAjout)).setText("Modifier un médicament");
             btnAjouter.setText("Enregistrer les modifications");
@@ -133,8 +128,8 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
             heureSelectionnee = ancienneHeure;
             editHeure.setText(ancienneHeure);
             editNotes.setText(anciennesNotes);
+            editStock.setText(String.valueOf(stockExistant));   // 👈 NOUVEAU
 
-            // Spinner fréquence
             for (int i = 0; i < frequences.length; i++) {
                 if (frequences[i].equals(ancienneFrequence)) {
                     spinnerFrequence.setSelection(i);
@@ -157,6 +152,8 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
                 imageMedicament.setVisibility(View.VISIBLE);
                 txtAjouterPhoto.setVisibility(View.GONE);
             }
+        } else {
+            editStock.setText("20");   // valeur par défaut
         }
 
         btnAjouter.setOnClickListener(v -> valider());
@@ -170,6 +167,13 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
         if (dosage.isEmpty()) { editDosage.setError("Dosage obligatoire"); return; }
         if (heureSelectionnee.isEmpty()) {
             Toast.makeText(this, "Choisir une heure", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String stockStr = editStock.getText().toString().trim();
+        int stock = stockStr.isEmpty() ? 20 : Integer.parseInt(stockStr);
+        if (stock < 0) {
+            editStock.setError("Stock invalide");
             return;
         }
 
@@ -212,6 +216,7 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
         data.putExtra("notes", editNotes.getText().toString());
         data.putExtra("photoUri", photoUri);
         data.putExtra("dateFin", dateFin);
+        data.putExtra("stock", stock);   // 👈 NOUVEAU
 
         if (modeEdition) {
             data.putExtra("modeEdition", true);

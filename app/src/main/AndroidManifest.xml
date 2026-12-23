@@ -38,6 +38,10 @@
         <activity
             android:name=".ParametresRappelActivity"
             android:exported="false" />
+        <activity
+            android:name=".ParametresActivity"
+            android:exported="false" />
+
 
         <!-- AlarmActivity : plein écran, par-dessus l'écran verrouillé -->
         <activity

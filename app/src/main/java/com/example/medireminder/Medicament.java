@@ -19,6 +19,10 @@ public class Medicament {
     private String photoUri;
     private String dateFin;
 
+    // 👇 NOUVEAUX CHAMPS
+    private int stock;
+    private int seuilAlerte;
+
     public Medicament() {
         this.nom = "";
         this.dosage = "";
@@ -29,6 +33,8 @@ public class Medicament {
         this.intervalleHeures = 0;
         this.photoUri = null;
         this.dateFin = null;
+        this.stock = 20;
+        this.seuilAlerte = 5;
     }
 
     public Medicament(String nom, String dosage, String heureRappel) {
@@ -39,6 +45,8 @@ public class Medicament {
         this.intervalleHeures = 0;
         this.photoUri = null;
         this.dateFin = null;
+        this.stock = 20;
+        this.seuilAlerte = 5;
     }
 
     public int getId() { return id; }
@@ -70,4 +78,10 @@ public class Medicament {
 
     public String getDateFin() { return dateFin; }
     public void setDateFin(String dateFin) { this.dateFin = dateFin; }
+
+    public int getStock() { return stock; }
+    public void setStock(int stock) { this.stock = stock; }
+
+    public int getSeuilAlerte() { return seuilAlerte; }
+    public void setSeuilAlerte(int seuilAlerte) { this.seuilAlerte = seuilAlerte; }
 }

@@ -79,9 +79,12 @@ public class AlarmActivity extends AppCompatActivity {
             try {
                 MedicamentRepository repo = new MedicamentRepository(getApplicationContext());
                 Medicament med = repo.getById(medId);
-                if (med != null) {
+                if (med != null && !med.isPris()) {           // 👈 évite double décrément
                     med.setPris(true);
+                    int nouveauStock = Math.max(0, med.getStock() - 1);  // 👈 DÉCRÉMENTE
+                    med.setStock(nouveauStock);
                     repo.update(med);
+                    Log.d("TEST_ROOM", "Alarm: stock -> " + nouveauStock);
                 }
             } catch (Exception e) {
                 Log.e("TEST_ROOM", "Erreur update alarme", e);
