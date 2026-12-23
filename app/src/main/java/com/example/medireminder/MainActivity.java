@@ -50,9 +50,9 @@ public class MainActivity extends AppCompatActivity {
                     int intervalle = data.getIntExtra("intervalle", 0);
                     String uriPhoto = data.getStringExtra("photoUri");
                     String dateFin = data.getStringExtra("dateFin");
+                    int stock = data.getIntExtra("stock", 20);
 
                     if (modeEdition) {
-                        // MODIFICATION
                         String ancienNom = data.getStringExtra("ancienNom");
                         String ancienDosage = data.getStringExtra("ancienDosage");
                         String ancienneFrequence = data.getStringExtra("ancienneFrequence");
@@ -64,7 +64,6 @@ public class MainActivity extends AppCompatActivity {
 
                         new Thread(() -> {
                             try {
-                                // 1. Annuler ANCIENNES alarmes du groupe
                                 List<Medicament> tous = repo.getAll();
                                 for (Medicament m : tous) {
                                     if (m.getNom().equals(ancienNom)
@@ -75,10 +74,8 @@ public class MainActivity extends AppCompatActivity {
                                     }
                                 }
 
-                                // 2. Supprimer ANCIENNES lignes du groupe
                                 repo.deleteByGroupe(ancienNom, ancienDosage, ancienneFrequence);
 
-                                // 3. Insérer NOUVELLES lignes et reprogrammer
                                 for (String h : heures) {
                                     Medicament m = new Medicament(nom, dosage, h);
                                     m.setFrequence(frequence);
@@ -87,6 +84,7 @@ public class MainActivity extends AppCompatActivity {
                                     m.setPhotoUri(photoLocale);
                                     m.setPris(false);
                                     m.setDateFin(dateFin);
+                                    m.setStock(stock);
                                     long id = repo.insert(m);
                                     ReminderScheduler.schedule(MainActivity.this, (int) id, nom, dosage, h);
                                     Log.d("TEST_ROOM", "Nouvelle id=" + id + " pour " + h);
@@ -99,7 +97,6 @@ public class MainActivity extends AppCompatActivity {
                         }).start();
 
                     } else {
-                        // AJOUT NORMAL
                         String photoLocale = copierImageDansApp(uriPhoto);
                         final List<String> heures = calculerHeures(heure, frequence, intervalle);
 
@@ -113,6 +110,7 @@ public class MainActivity extends AppCompatActivity {
                                     m.setPhotoUri(photoLocale);
                                     m.setPris(false);
                                     m.setDateFin(dateFin);
+                                    m.setStock(stock);
                                     long id = repo.insert(m);
                                     ReminderScheduler.schedule(MainActivity.this, (int) id, nom, dosage, h);
                                     Log.d("TEST_ROOM", "Insert id=" + id + " pour " + h);
@@ -143,8 +141,15 @@ public class MainActivity extends AppCompatActivity {
 
         demanderPermissions();
 
-        LinearLayout navRappelsParam = findViewById(R.id.navRappelsParam);
-        navRappelsParam.setOnClickListener(v ->
+        // ⚙️ Paramètres
+
+        LinearLayout navParametres = findViewById(R.id.navParametres);
+        navParametres.setOnClickListener(v ->
+                startActivity(new Intent(this, ParametresActivity.class)));
+
+// 🔔 Rappels
+        LinearLayout navRappels = findViewById(R.id.navRappels);
+        navRappels.setOnClickListener(v ->
                 startActivity(new Intent(this, ParametresRappelActivity.class)));
 
         chargerRappelsDepuisRoom();
@@ -348,7 +353,6 @@ public class MainActivity extends AppCompatActivity {
             tvNom.setPaintFlags(tvNom.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
         }
 
-        // Bouton Modifier
         Button btnModifier = new Button(this);
         btnModifier.setText("✎");
         btnModifier.setTextSize(14f);
@@ -376,8 +380,20 @@ public class MainActivity extends AppCompatActivity {
         btnPris.setMinimumWidth(0);
 
         btnPris.setOnClickListener(v -> {
+            // 👇 Bloquer si plus de comprimés
+            if (med.getStock() <= 0) {
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("Plus de comprimés")
+                        .setMessage("Il n'y a plus de " + med.getNom() + ". Ajoutez des comprimés avant de marquer comme pris.")
+                        .setPositiveButton("OK", null)
+                        .show();
+                return;
+            }
+
             rappel.setPris(true);
             med.setPris(true);
+            med.setStock(med.getStock() - 1);
+
             btnPris.setText("✓ Pris");
             btnPris.setBackgroundColor(Color.parseColor("#22C55E"));
             btnPris.setEnabled(false);
@@ -449,6 +465,25 @@ public class MainActivity extends AppCompatActivity {
         inner.addView(ligneHaut);
         inner.addView(tvHeure);
 
+        // 👇 Badge nombre de comprimés (sans le mot "stock")
+        TextView tvStock = new TextView(this);
+        int stock = med.getStock();
+        int seuil = new PreferencesHelper(this).getSeuilAlerte();
+        if (stock <= 0) {
+            tvStock.setText("🔴 Plus de comprimés");
+            tvStock.setTextColor(Color.parseColor("#DC2626"));
+        } else if (stock <= seuil) {
+            tvStock.setText("⚠️ Attention : plus que " + stock + " comprimés");
+            tvStock.setTextColor(Color.parseColor("#F59E0B"));
+        } else {
+            tvStock.setText("💊 " + stock + " comprimés");
+            tvStock.setTextColor(Color.parseColor("#16A34A"));
+        }
+        tvStock.setTextSize(12f);
+        tvStock.setTypeface(null, Typeface.BOLD);
+        tvStock.setPadding(0, 6, 0, 0);
+        inner.addView(tvStock);
+
         if (med.getDateFin() != null && !med.getDateFin().isEmpty()) {
             TextView tvFin = new TextView(this);
             tvFin.setText("📅 Jusqu'au " + med.getDateFin());
@@ -474,6 +509,7 @@ public class MainActivity extends AppCompatActivity {
         intent.putExtra("dateFin", med.getDateFin());
         intent.putExtra("photoUri", med.getPhotoUri());
         intent.putExtra("notes", med.getNotes());
+        intent.putExtra("stock", med.getStock());
         launcherAjout.launch(intent);
     }
 }

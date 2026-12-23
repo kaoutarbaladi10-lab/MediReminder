@@ -9,4 +9,7 @@
     <color name="textDark">#0F172A</color>
     <color name="textGray">#64748B</color>
     <color name="borderLight">#CBD5E1</color>
+
+    <!--  fond des cartes (mode clair) -->
+    <color name="cardBackground">#FFFFFF</color>
 </resources>

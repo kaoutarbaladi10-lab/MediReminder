@@ -23,9 +23,13 @@ public class ReminderReceiver extends BroadcastReceiver {
                     try {
                         MedicamentRepository repo = new MedicamentRepository(context);
                         Medicament med = repo.getById(medId);
-                        if (med != null) {
+                        if (med != null && !med.isPris()) {
                             med.setPris(true);
+                            int nouveauStock = Math.max(0, med.getStock() - 1);
+                            med.setStock(nouveauStock);
                             repo.update(med);
+                            Log.d("TEST_ROOM", "Notif: stock -> " + nouveauStock);
+
                             Intent refresh = new Intent("com.example.medireminder.REFRESH_UI");
                             refresh.setPackage(context.getPackageName());
                             context.sendBroadcast(refresh);
@@ -56,6 +60,12 @@ public class ReminderReceiver extends BroadcastReceiver {
                     return;
                 }
 
+                // Si le médicament est déjà pris → on ne notifie plus
+                if (med.isPris()) {
+                    Log.d("TEST_ROOM", "Déjà pris, on arrête");
+                    return;
+                }
+
                 String dateFin = med.getDateFin();
                 String aujourdhui = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
                         .format(new Date());
@@ -69,6 +79,7 @@ public class ReminderReceiver extends BroadcastReceiver {
                     return;
                 }
 
+                // Afficher la notification ou l'alarme
                 if (ModeRappel.isAlarme(context)) {
                     Intent serviceIntent = new Intent(context, AlarmService.class);
                     serviceIntent.putExtra("medId", medId);
@@ -84,11 +95,15 @@ public class ReminderReceiver extends BroadcastReceiver {
                     NotificationHelper.showNotification(context, medId, nom, dosage, heure);
                 }
 
-                // IMPORTANT : si c'était un report, on ne replanifie PAS l'alarme normale maintenant
-                // (elle est déjà programmée pour le lendemain par l'appel précédent)
+                // Si c'est l'alarme normale (pas un report) → replanifier pour le lendemain
                 if (!isReport) {
                     ReminderScheduler.schedule(context, medId, nom, dosage, heure);
                 }
+
+                // (tant que le médicament n'est pas marqué pris)
+                int snooze = new PreferencesHelper(context).getSnoozeMinutes();
+                ReminderScheduler.reporter(context, medId, nom, dosage, heure, snooze);
+                Log.d("TEST_ROOM", "Rappel auto programmé dans " + snooze + " min");
 
             } catch (Exception e) {
                 Log.e("TEST_ROOM", "Erreur receiver", e);

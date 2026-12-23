@@ -30,4 +30,7 @@ public interface MedicamentDao {
 
     @Query("DELETE FROM medicaments WHERE dateFin IS NOT NULL AND dateFin != '' AND dateFin < :aujourdhui")
     void supprimerExpires(String aujourdhui);
+
+    @Query("UPDATE medicaments SET stock = :nouveauStock WHERE id = :id")
+    void updateStock(int id, int nouveauStock);
 }
