@@ -406,7 +406,7 @@ public class MainActivity extends AppCompatActivity {
 
         // ✓ Marquer pris / Pris
         Button btnPris = new Button(this);
-        btnPris.setText(rappel.isPris() ? "✓ Pris" : "Marquer pris");
+        btnPris.setText(rappel.isPris() ? "Pris" : "Marquer pris");
         btnPris.setTextSize(11f);
         btnPris.setAllCaps(false);
         btnPris.setPadding(0, 0, 0, 0);
@@ -435,7 +435,7 @@ public class MainActivity extends AppCompatActivity {
             med.setPris(true);
             med.setStock(nouveauStock);
 
-            btnPris.setText("✓ Pris");
+            btnPris.setText("Pris");
             btnPris.setBackgroundColor(Color.parseColor("#22C55E"));
             btnPris.setEnabled(false);
             card.setCardBackgroundColor(Color.parseColor("#F0FDF4"));
@@ -513,10 +513,10 @@ public class MainActivity extends AppCompatActivity {
         int stock = med.getStock();
         int seuil = new PreferencesHelper(this).getSeuilAlerte();
         if (stock <= 0) {
-            tvStock.setText("🔴 Plus de comprimés");
+            tvStock.setText("Plus de comprimés");
             tvStock.setTextColor(Color.parseColor("#DC2626"));
         } else if (stock <= seuil) {
-            tvStock.setText("⚠️ Plus que " + stock + " comprimés");
+            tvStock.setText("Plus que " + stock + " comprimés");
             tvStock.setTextColor(Color.parseColor("#B45309"));
         } else {
             tvStock.setText(stock + " comprimés");

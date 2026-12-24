@@ -1,15 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bgLight">#F8FAFC</color>
+    <color name="bgLight">#F4F7FD</color>
     <color name="textDark">#0F172A</color>
     <color name="textGray">#64748B</color>
     <color name="textMuted">#94A3B8</color>
     <color name="bluePrimary">#2563EB</color>
     <color name="blueDark">#1E40AF</color>
-    <color name="greenValidate">#22C55E</color>
+    <color name="blueSoft">#DBEAFE</color>
+    <color name="greenValidate">#16A34A</color>
     <color name="greenLight">#F0FDF4</color>
     <color name="orangeWarn">#F59E0B</color>
-    <color name="redReject">#EF4444</color>
+    <color name="redReject">#DC2626</color>
     <color name="separator">#E2E8F0</color>
     <color name="white">#FFFFFF</color>
+    <color name="alarmBg">#102A83</color>
 </resources>

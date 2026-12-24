@@ -22,29 +22,38 @@
             android:layout_marginTop="8dp"
             android:layout_marginBottom="16dp"/>
 
-        <!-- Zone photo -->
+        <!-- Zone photo sobre -->
         <LinearLayout
             android:id="@+id/zonePhoto"
             android:layout_width="match_parent"
-            android:layout_height="160dp"
+            android:layout_height="140dp"
             android:orientation="vertical"
             android:gravity="center"
             android:background="@drawable/bg_photo_dashed"
-            android:layout_marginBottom="20dp">
+            android:layout_marginBottom="18dp">
+
             <ImageView
                 android:id="@+id/imageMedicament"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="centerCrop"
                 android:visibility="gone"/>
+
+            <ImageView
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@android:drawable/ic_menu_camera"
+                android:tint="@color/bluePrimary"/>
+
             <TextView
                 android:id="@+id/txtAjouterPhoto"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="📷\nAjouter une photo du packaging"
-                android:gravity="center"
+                android:text="Ajouter une photo du packaging"
+                android:textSize="13sp"
                 android:textColor="@color/bluePrimary"
-                android:textStyle="bold"/>
+                android:textStyle="bold"
+                android:layout_marginTop="6dp"/>
         </LinearLayout>
 
         <!-- Nom -->
@@ -241,7 +250,7 @@
             android:id="@+id/btnAjouter"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:text="Ajouter le médicament"
+            android:text="Enregistrer le rappel"
             android:textSize="16sp"
             android:textStyle="bold"
             android:textColor="#FFFFFF"
