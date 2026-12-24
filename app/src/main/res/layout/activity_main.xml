@@ -18,46 +18,23 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- Header -->
-            <LinearLayout
+            <!-- En-tête sans prénom -->
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="16dp">
+                android:text="MediReminder"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                android:textColor="@color/textDark"
+                android:layout_marginTop="8dp"/>
 
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="MediReminder"
-                        android:textSize="34sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/textDark"
-                        android:gravity="center"
-                        android:fontFamily="sans-serif-black"
-                        android:letterSpacing="0.03"
-                        android:layout_marginTop="8dp"/>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Votre assistant de prise de médicaments"
-                        android:textSize="14sp"
-                        android:textColor="@color/textGray"
-                        android:gravity="center"
-                        android:fontFamily="sans-serif-light"
-                        android:letterSpacing="0.02"
-                        android:layout_marginTop="4dp"/>
-                </LinearLayout>
-
-            </LinearLayout>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Votre assistant de prise de médicaments"
+                android:textSize="14sp"
+                android:textColor="@color/textGray"
+                android:layout_marginBottom="18dp"/>
 
             <!-- 3 cartes statistiques -->
             <LinearLayout
@@ -145,7 +122,6 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Titre section -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -155,12 +131,11 @@
                 android:textColor="@color/textDark"
                 android:layout_marginBottom="12dp"/>
 
-            <!-- Empty state -->
             <TextView
                 android:id="@+id/tvEmptyState"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Aucun rappel pour le moment.\nAppuyez sur + pour ajouter un médicament."
+                android:text="Aucun rappel pour le moment. Appuyez sur + pour ajouter un médicament."
                 android:textSize="14sp"
                 android:textColor="@color/textGray"
                 android:gravity="center"
@@ -176,7 +151,7 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- Bottom Navigation -->
+    <!-- Barre de navigation -->
     <LinearLayout
         android:id="@+id/bottomNavContainer"
         android:layout_width="match_parent"
