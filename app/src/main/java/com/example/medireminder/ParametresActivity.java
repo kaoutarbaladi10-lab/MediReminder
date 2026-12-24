@@ -1,8 +1,11 @@
 package com.example.medireminder;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Switch;
@@ -47,6 +50,31 @@ public class ParametresActivity extends AppCompatActivity {
 
         // Enregistrer
         btnEnregistrer.setOnClickListener(v -> enregistrer());
+
+        // ===== BARRE DE NAVIGATION =====
+
+        // 🏠 Accueil
+        LinearLayout navAccueil = findViewById(R.id.navAccueil);
+        navAccueil.setOnClickListener(v -> {
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
+        });
+
+        // ⚙️ Paramètres : on est déjà dessus, rien à faire
+
+        // ➕ Ajouter
+        ImageView btnPlus = findViewById(R.id.btnPlus);
+        btnPlus.setOnClickListener(v ->
+                startActivity(new Intent(this, AjouterMedicamentActivity.class)));
+
+        // 🔔 Rappels
+        LinearLayout navRappels = findViewById(R.id.navRappels);
+        navRappels.setOnClickListener(v -> {
+            startActivity(new Intent(this, ParametresRappelActivity.class));
+            finish();
+        });
     }
 
     private void enregistrer() {

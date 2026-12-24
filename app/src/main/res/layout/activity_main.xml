@@ -122,7 +122,7 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- Bottom Navigation avec 3 boutons centrés -->
+    <!-- Bottom Navigation avec 4 boutons (Accueil, Paramètres, +, Rappels) -->
     <LinearLayout
         android:id="@+id/bottomNavContainer"
         android:layout_width="match_parent"
@@ -133,7 +133,31 @@
         android:elevation="12dp"
         android:gravity="center_vertical">
 
-        <!-- ⚙️ Paramètres (gauche) -->
+        <!-- 🏠 Accueil (premier, à gauche) -->
+        <LinearLayout
+            android:id="@+id/navAccueil"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:src="@android:drawable/ic_menu_myplaces"
+                app:tint="@color/textGray"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Accueil"
+                android:textSize="11sp"
+                android:textColor="@color/textGray"/>
+        </LinearLayout>
+
+        <!-- ⚙️ Paramètres (2ème) -->
         <LinearLayout
             android:id="@+id/navParametres"
             android:layout_width="0dp"
@@ -157,13 +181,12 @@
                 android:textColor="@color/textGray"/>
         </LinearLayout>
 
-        <!-- ➕ Ajouter (centre, parfaitement centré) -->
+        <!-- ➕ Ajouter (centre) -->
         <FrameLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center">
-
             <ImageView
                 android:id="@+id/btnPlus"
                 android:layout_width="58dp"

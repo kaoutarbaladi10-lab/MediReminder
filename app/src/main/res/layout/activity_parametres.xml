@@ -1,195 +1,301 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bgLight"
-    android:fillViewport="true">
+    android:background="@color/bgLight">
 
-    <LinearLayout
+    <!-- Contenu défilable -->
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="⚙️ Paramètres"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            android:textColor="@color/textDark"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="16dp"/>
-
-        <!-- 💊 COMPRIMÉS -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="💊 COMPRIMÉS"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:textColor="@color/textGray"
-            android:layout_marginBottom="8dp"/>
+        android:layout_height="match_parent"
+        android:layout_above="@id/bottomNavContainer"
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:background="@drawable/bg_field"
-            android:padding="16dp"
-            android:layout_marginBottom="20dp">
+            android:padding="16dp">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Seuil d'alerte"
+                android:text="⚙️ Paramètres"
+                android:textSize="22sp"
                 android:textStyle="bold"
-                android:textColor="@color/textDark"/>
+                android:textColor="@color/textDark"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="16dp"/>
 
+            <!-- 💊 COMPRIMÉS -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="M'avertir quand il reste moins de"
+                android:text="💊 COMPRIMÉS"
                 android:textSize="12sp"
+                android:textStyle="bold"
                 android:textColor="@color/textGray"
-                android:layout_marginTop="4dp"
+                android:layout_marginBottom="8dp"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_field"
+                android:padding="16dp"
+                android:layout_marginBottom="20dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Seuil d'alerte"
+                    android:textStyle="bold"
+                    android:textColor="@color/textDark"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="M'avertir quand il reste moins de"
+                    android:textSize="12sp"
+                    android:textColor="@color/textGray"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="8dp"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <EditText
+                        android:id="@+id/editSeuil"
+                        android:layout_width="80dp"
+                        android:layout_height="wrap_content"
+                        android:inputType="number"
+                        android:maxLength="3"
+                        android:background="@drawable/bg_field"
+                        android:padding="10dp"
+                        android:gravity="center"
+                        android:textColor="@color/textDark"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="  comprimés"
+                        android:textColor="@color/textDark"/>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ⏱️ SNOOZE -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="⏱️ REPORT (SNOOZE)"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:textColor="@color/textGray"
+                android:layout_marginBottom="8dp"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_field"
+                android:padding="16dp"
+                android:layout_marginBottom="20dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Reporter le rappel de :"
+                    android:textStyle="bold"
+                    android:textColor="@color/textDark"
+                    android:layout_marginBottom="8dp"/>
+
+                <RadioGroup
+                    android:id="@+id/groupeSnooze"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/radioSnooze5"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="5 min"
+                        android:textColor="@color/textDark"/>
+
+                    <RadioButton
+                        android:id="@+id/radioSnooze10"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="10 min"
+                        android:textColor="@color/textDark"/>
+
+                    <RadioButton
+                        android:id="@+id/radioSnooze15"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="15 min"
+                        android:textColor="@color/textDark"/>
+
+                    <RadioButton
+                        android:id="@+id/radioSnooze30"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="30 min"
+                        android:textColor="@color/textDark"/>
+                </RadioGroup>
+            </LinearLayout>
+
+            <!-- 🌙 APPARENCE -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🌙 APPARENCE"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:textColor="@color/textGray"
                 android:layout_marginBottom="8dp"/>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:gravity="center_vertical">
-
-                <EditText
-                    android:id="@+id/editSeuil"
-                    android:layout_width="80dp"
-                    android:layout_height="wrap_content"
-                    android:inputType="number"
-                    android:maxLength="3"
-                    android:background="@drawable/bg_field"
-                    android:padding="10dp"
-                    android:gravity="center"
-                    android:textColor="@color/textDark"/>
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_field"
+                android:padding="16dp"
+                android:layout_marginBottom="20dp">
 
                 <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Mode sombre"
+                    android:textStyle="bold"
+                    android:textColor="@color/textDark"/>
+
+                <Switch
+                    android:id="@+id/switchSombre"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="  comprimés"
-                    android:textColor="@color/textDark"/>
+                    android:layout_height="wrap_content"/>
             </LinearLayout>
-        </LinearLayout>
 
-        <!-- ⏱️ SNOOZE -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="⏱️ REPORT (SNOOZE)"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:textColor="@color/textGray"
-            android:layout_marginBottom="8dp"/>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/bg_field"
-            android:padding="16dp"
-            android:layout_marginBottom="20dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Reporter le rappel de :"
-                android:textStyle="bold"
-                android:textColor="@color/textDark"
-                android:layout_marginBottom="8dp"/>
-
-            <RadioGroup
-                android:id="@+id/groupeSnooze"
+            <Button
+                android:id="@+id/btnEnregistrerParametres"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <RadioButton
-                    android:id="@+id/radioSnooze5"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="5 min"
-                    android:textColor="@color/textDark"/>
-
-                <RadioButton
-                    android:id="@+id/radioSnooze10"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="10 min"
-                    android:textColor="@color/textDark"/>
-
-                <RadioButton
-                    android:id="@+id/radioSnooze15"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="15 min"
-                    android:textColor="@color/textDark"/>
-
-                <RadioButton
-                    android:id="@+id/radioSnooze30"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="30 min"
-                    android:textColor="@color/textDark"/>
-            </RadioGroup>
-        </LinearLayout>
-
-        <!-- 🌙 APPARENCE -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="🌙 APPARENCE"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:textColor="@color/textGray"
-            android:layout_marginBottom="8dp"/>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:background="@drawable/bg_field"
-            android:padding="16dp"
-            android:layout_marginBottom="20dp">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Mode sombre"
+                android:layout_height="56dp"
+                android:text="Enregistrer les paramètres"
                 android:textStyle="bold"
-                android:textColor="@color/textDark"/>
+                android:textColor="#FFFFFF"
+                android:background="@drawable/bg_button_blue"/>
 
-            <Switch
-                android:id="@+id/switchSombre"
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Bottom Navigation -->
+    <LinearLayout
+        android:id="@+id/bottomNavContainer"
+        android:layout_width="match_parent"
+        android:layout_height="76dp"
+        android:layout_alignParentBottom="true"
+        android:orientation="horizontal"
+        android:background="#FFFFFF"
+        android:elevation="12dp"
+        android:gravity="center_vertical">
+
+        <!-- 🏠 Accueil -->
+        <LinearLayout
+            android:id="@+id/navAccueil"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:src="@android:drawable/ic_menu_myplaces"
+                app:tint="@color/textGray"/>
+            <TextView
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Accueil"
+                android:textSize="11sp"
+                android:textColor="@color/textGray"/>
         </LinearLayout>
 
+        <!-- ⚙️ Paramètres -->
+        <LinearLayout
+            android:id="@+id/navParametres"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:src="@android:drawable/ic_menu_preferences"
+                app:tint="@color/textGray"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Paramètres"
+                android:textSize="11sp"
+                android:textColor="@color/textGray"/>
+        </LinearLayout>
 
+        <!-- ➕ Ajouter -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center">
+            <ImageView
+                android:id="@+id/btnPlus"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_circle_blue"
+                android:padding="14dp"
+                android:src="@android:drawable/ic_input_add"
+                app:tint="#FFFFFF"/>
+        </FrameLayout>
 
-
-        <Button
-            android:id="@+id/btnEnregistrerParametres"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="Enregistrer les paramètres"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:background="@drawable/bg_button_blue"/>
-
+        <!-- 🔔 Rappels -->
+        <LinearLayout
+            android:id="@+id/navRappels"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:src="@android:drawable/ic_lock_idle_alarm"
+                app:tint="@color/textGray"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Rappels"
+                android:textSize="11sp"
+                android:textColor="@color/textGray"/>
+        </LinearLayout>
     </LinearLayout>
-</ScrollView>
+</RelativeLayout>
