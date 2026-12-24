@@ -10,8 +10,8 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="⏰"
-        android:textSize="64sp"
+        android:text="ALARM"
+        android:textSize="72sp"
         android:layout_marginBottom="12dp"/>
 
     <TextView
@@ -41,7 +41,7 @@
         android:text="Dosage"
         android:textSize="18sp"
         android:textColor="#94A3B8"
-        android:layout_marginBottom="32dp"/>
+        android:layout_marginBottom="40dp"/>
 
     <Button
         android:id="@+id/btnAlarmPris"
@@ -51,7 +51,7 @@
         android:textSize="18sp"
         android:textStyle="bold"
         android:textColor="#FFFFFF"
-        android:backgroundTint="#22C55E"
+        android:background="@drawable/bg_button_green"
         android:layout_marginBottom="16dp"/>
 
     <Button
@@ -61,6 +61,5 @@
         android:text="Reporter de 5 minutes"
         android:textSize="16sp"
         android:textColor="#FFFFFF"
-        android:backgroundTint="#64748B"/>
-
+        android:background="#475569"/>
 </LinearLayout>

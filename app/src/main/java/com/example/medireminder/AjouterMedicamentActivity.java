@@ -4,6 +4,7 @@ import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.*;
 import androidx.activity.result.ActivityResultLauncher;
@@ -31,6 +32,8 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
 
     private String ancienNom, ancienDosage, ancienneFrequence, ancienneHeure, ancienneDateFin, anciennePhoto, anciennesNotes;
     private int ancienIntervalle;
+    private boolean ancienPris = false;
+
 
     private final ActivityResultLauncher<Intent> launcherGalerie =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -119,6 +122,7 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
             anciennePhoto = intent.getStringExtra("photoUri");
             anciennesNotes = intent.getStringExtra("notes");
             stockExistant = intent.getIntExtra("stock", 20);   // 👈 NOUVEAU
+            boolean ancienPris = intent.getBooleanExtra("pris", false);
 
             ((TextView) findViewById(R.id.tvTitreAjout)).setText("Modifier un médicament");
             btnAjouter.setText("Enregistrer les modifications");
@@ -142,8 +146,24 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
             }
 
             if (ancienneDateFin != null && !ancienneDateFin.isEmpty()) {
-                spinnerDuree.setSelection(1);
-                editDureeValeur.setText(ancienneDateFin);
+                try {
+                    java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+                    java.util.Date dateFin = sdf.parse(ancienneDateFin);
+                    java.util.Date aujourdhui = sdf.parse(sdf.format(new java.util.Date()));
+
+                    if (dateFin != null && aujourdhui != null) {
+                        long diffMs = dateFin.getTime() - aujourdhui.getTime();
+                        long joursRestants = diffMs / (1000 * 60 * 60 * 24);
+
+                        // Si c'est déjà expiré (date passée), on met 0
+                        if (joursRestants < 0) joursRestants = 0;
+
+                        spinnerDuree.setSelection(1); // "Jours"
+                        editDureeValeur.setText(String.valueOf(joursRestants));
+                    }
+                } catch (Exception e) {
+                    Log.e("TEST_ROOM", "Erreur calcul dateFin", e);
+                }
             }
 
             if (anciennePhoto != null && !anciennePhoto.isEmpty()) {
@@ -225,6 +245,7 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
             data.putExtra("ancienDosage", ancienDosage);
             data.putExtra("ancienneFrequence", ancienneFrequence);
             data.putExtra("ancienIntervalle", ancienIntervalle);
+            data.putExtra("pris", ancienPris);
         }
 
         setResult(RESULT_OK, data);
