@@ -24,16 +24,19 @@ public class ReminderReceiver extends BroadcastReceiver {
                         MedicamentRepository repo = new MedicamentRepository(context);
                         Medicament med = repo.getById(medId);
                         if (med != null && !med.isPris()) {
-                            med.setPris(true);
                             int nouveauStock = Math.max(0, med.getStock() - 1);
+                            med.setPris(true);
                             med.setStock(nouveauStock);
                             repo.update(med);
-                            Log.d("TEST_ROOM", "Notif: stock -> " + nouveauStock);
+
+                            // Mettre à jour le stock sur toutes les lignes du même médicament
+                            repo.updateStockParGroupe(med.getNom(), med.getDosage(), med.getFrequence(), nouveauStock);
 
                             Intent refresh = new Intent("com.example.medireminder.REFRESH_UI");
                             refresh.setPackage(context.getPackageName());
                             context.sendBroadcast(refresh);
                         }
+
                         NotificationManager manager =
                                 (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
                         if (manager != null) manager.cancel(medId);

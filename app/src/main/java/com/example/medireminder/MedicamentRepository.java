@@ -38,4 +38,8 @@ public class MedicamentRepository {
     public void supprimerExpires(String aujourdhui) {
         dao.supprimerExpires(aujourdhui);
     }
+
+    public void updateStockParGroupe(String nom, String dosage, String frequence, int nouveauStock) {
+        dao.updateStockParGroupe(nom, dosage, frequence, nouveauStock);
+    }
 }

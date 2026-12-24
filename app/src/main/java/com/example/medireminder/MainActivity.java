@@ -17,6 +17,7 @@ import android.view.Gravity;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -153,6 +154,14 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, ParametresRappelActivity.class)));
 
         chargerRappelsDepuisRoom();
+
+        // 🏠 Accueil
+        LinearLayout navAccueil = findViewById(R.id.navAccueil);
+        navAccueil.setOnClickListener(v -> {
+            // On est déjà sur MainActivity : remonter en haut de la page
+            ScrollView scroll = findViewById(R.id.scrollContenu);
+            if (scroll != null) scroll.smoothScrollTo(0, 0);
+        });
     }
 
     @Override
@@ -205,21 +214,23 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void chargerRappelsDansUi() {
-        List<Medicament> tous = repo.getAll();
-        Log.d("TEST_ROOM", "Chargement : total=" + tous.size());
+        new Thread(() -> {
+            List<Medicament> tous = repo.getAll();
+            Log.d("TEST_ROOM", "Chargement : total=" + tous.size());
 
-        runOnUiThread(() -> {
-            rappels.clear();
-            containerRappels.removeAllViews();
+            runOnUiThread(() -> {
+                rappels.clear();
+                containerRappels.removeAllViews();
 
-            for (Medicament m : tous) {
-                Rappel r = new Rappel(m, m.getHeureRappel());
-                r.setPris(m.isPris());
-                rappels.add(r);
-                afficherRappel(r);
-            }
-            majStats();
-        });
+                for (Medicament m : tous) {
+                    Rappel r = new Rappel(m, m.getHeureRappel());
+                    r.setPris(m.isPris());
+                    rappels.add(r);
+                    afficherRappel(r);
+                }
+                majStats();
+            });
+        }).start();
     }
 
     private List<String> calculerHeures(String heureDepart, String frequence, int intervalle) {
@@ -380,7 +391,7 @@ public class MainActivity extends AppCompatActivity {
         btnPris.setMinimumWidth(0);
 
         btnPris.setOnClickListener(v -> {
-            // 👇 Bloquer si plus de comprimés
+            // Bloquer si plus de comprimés
             if (med.getStock() <= 0) {
                 new android.app.AlertDialog.Builder(this)
                         .setTitle("Plus de comprimés")
@@ -390,9 +401,13 @@ public class MainActivity extends AppCompatActivity {
                 return;
             }
 
+            // Décrémenter le stock UNE SEULE FOIS pour tout le groupe
+            int nouveauStock = Math.max(0, med.getStock() - 1);
+
+            // Mettre à jour l'UI de la carte cliquée uniquement
             rappel.setPris(true);
             med.setPris(true);
-            med.setStock(med.getStock() - 1);
+            med.setStock(nouveauStock);
 
             btnPris.setText("✓ Pris");
             btnPris.setBackgroundColor(Color.parseColor("#22C55E"));
@@ -400,11 +415,16 @@ public class MainActivity extends AppCompatActivity {
             card.setCardBackgroundColor(Color.parseColor("#F0FDF4"));
             tvNom.setPaintFlags(tvNom.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
             majStats();
+
             new Thread(() -> {
                 try {
+                    // 1. Mettre à jour uniquement cette prise comme "pris"
                     repo.update(med);
+
+                    // 2. Mettre à jour le stock sur TOUTES les lignes du même médicament
+                    repo.updateStockParGroupe(med.getNom(), med.getDosage(), med.getFrequence(), nouveauStock);
                 } catch (Exception e) {
-                    Log.e("TEST_ROOM", "Erreur update", e);
+                    Log.e("TEST_ROOM", "Erreur update stock groupe", e);
                 }
             }).start();
         });

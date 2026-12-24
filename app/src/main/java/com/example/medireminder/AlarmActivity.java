@@ -13,6 +13,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.util.List;
+
 public class AlarmActivity extends AppCompatActivity {
 
     private int medId;
@@ -79,12 +81,14 @@ public class AlarmActivity extends AppCompatActivity {
             try {
                 MedicamentRepository repo = new MedicamentRepository(getApplicationContext());
                 Medicament med = repo.getById(medId);
-                if (med != null && !med.isPris()) {           // 👈 évite double décrément
+                if (med != null && !med.isPris()) {
+                    int nouveauStock = Math.max(0, med.getStock() - 1);
                     med.setPris(true);
-                    int nouveauStock = Math.max(0, med.getStock() - 1);  // 👈 DÉCRÉMENTE
                     med.setStock(nouveauStock);
                     repo.update(med);
-                    Log.d("TEST_ROOM", "Alarm: stock -> " + nouveauStock);
+
+                    // Mettre à jour le stock sur toutes les lignes du même médicament
+                    repo.updateStockParGroupe(med.getNom(), med.getDosage(), med.getFrequence(), nouveauStock);
                 }
             } catch (Exception e) {
                 Log.e("TEST_ROOM", "Erreur update alarme", e);

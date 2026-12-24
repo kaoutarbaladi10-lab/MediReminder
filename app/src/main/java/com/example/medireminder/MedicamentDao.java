@@ -33,4 +33,7 @@ public interface MedicamentDao {
 
     @Query("UPDATE medicaments SET stock = :nouveauStock WHERE id = :id")
     void updateStock(int id, int nouveauStock);
+
+    @Query("UPDATE medicaments SET stock = :nouveauStock WHERE nom = :nom AND dosage = :dosage AND frequence = :frequence")
+    void updateStockParGroupe(String nom, String dosage, String frequence, int nouveauStock);
 }

@@ -1,7 +1,9 @@
 package com.example.medireminder;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.Toast;
@@ -43,5 +45,30 @@ public class ParametresRappelActivity extends AppCompatActivity {
             Toast.makeText(this, "Mode de rappel enregistré", Toast.LENGTH_SHORT).show();
             finish();
         });
+
+        // ===== BARRE DE NAVIGATION =====
+
+        // 🏠 Accueil
+        LinearLayout navAccueil = findViewById(R.id.navAccueil);
+        navAccueil.setOnClickListener(v -> {
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
+        });
+
+        // ⚙️ Paramètres
+        LinearLayout navParametres = findViewById(R.id.navParametres);
+        navParametres.setOnClickListener(v -> {
+            startActivity(new Intent(this, ParametresActivity.class));
+            finish();
+        });
+
+        // ➕ Ajouter
+        ImageView btnPlus = findViewById(R.id.btnPlus);
+        btnPlus.setOnClickListener(v ->
+                startActivity(new Intent(this, AjouterMedicamentActivity.class)));
+
+        // 🔔 Rappels : on est déjà dessus, rien à faire
     }
 }
