@@ -1,65 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:padding="24dp"
-    android:background="#0F172A">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="ALARM"
-        android:textSize="72sp"
-        android:layout_marginBottom="12dp"/>
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="C'est l'heure de votre médicament !"
-        android:textSize="18sp"
-        android:textColor="#CBD5E1"
-        android:gravity="center"
-        android:layout_marginBottom="24dp"/>
-
-    <TextView
-        android:id="@+id/tvAlarmNom"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Médicament"
-        android:textSize="28sp"
-        android:textStyle="bold"
-        android:textColor="#FFFFFF"
-        android:gravity="center"
-        android:layout_marginBottom="8dp"/>
-
-    <TextView
-        android:id="@+id/tvAlarmDosage"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Dosage"
-        android:textSize="18sp"
-        android:textColor="#94A3B8"
-        android:layout_marginBottom="40dp"/>
-
-    <Button
-        android:id="@+id/btnAlarmPris"
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:text="✓ Marquer comme pris"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:textColor="#FFFFFF"
-        android:background="@drawable/bg_button_green"
-        android:layout_marginBottom="16dp"/>
-
-    <Button
-        android:id="@+id/btnAlarmReporter"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:text="Reporter de 5 minutes"
-        android:textSize="16sp"
-        android:textColor="#FFFFFF"
-        android:background="#475569"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:gravity="center" android:padding="28dp" android:background="@color/blueDark">
+<ImageView android:layout_width="150dp" android:layout_height="150dp" android:src="@drawable/ic_pill" android:contentDescription="@null" android:padding="28dp" android:background="@drawable/bg_circle_blue"/><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="C’est l’heure !" android:textSize="32sp" android:textColor="@color/white" android:textStyle="bold" android:layout_marginTop="24dp"/><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="18dp" android:background="@drawable/bg_card" android:layout_marginVertical="28dp">
+<ImageView android:layout_width="56dp" android:layout_height="56dp" android:src="@drawable/ic_pill" android:contentDescription="@null" /><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="14dp">
+<TextView android:id="@+id/tvAlarmNom" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Médicament" android:textSize="22sp" android:textColor="@color/textDark" android:textStyle="bold" /><TextView android:id="@+id/tvAlarmDosage" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Dosage" android:textSize="15sp" android:textColor="@color/textGray" android:textStyle="bold" />
+</LinearLayout>
+</LinearLayout><Button android:id="@+id/btnAlarmPris" android:layout_width="match_parent" android:layout_height="56dp" android:text="Pris" android:textAllCaps="false" android:textSize="16sp" android:textColor="@color/white" android:background="@drawable/bg_button_green" app:backgroundTint="@null" app:icon="@drawable/ic_check" app:iconGravity="textStart" app:iconTint="@color/white" /><Button android:id="@+id/btnAlarmReporter" android:layout_width="match_parent" android:layout_height="56dp" android:text="Répéter" android:textAllCaps="false" android:textSize="16sp" android:textColor="@color/white" android:background="@drawable/bg_button_outline" app:backgroundTint="@null" app:icon="@drawable/ic_repeat" app:iconGravity="textStart" app:iconTint="@color/white" android:layout_marginTop="14dp"/>
 </LinearLayout>

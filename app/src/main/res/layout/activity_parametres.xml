@@ -21,14 +21,14 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="⚙️ Paramètres"
+                android:text="Paramètres"
                 android:textSize="22sp"
                 android:textStyle="bold"
                 android:textColor="@color/textDark"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="16dp"/>
 
-            <!-- 💊 COMPRIMÉS -->
+            <!-- COMPRIMÉS -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -87,7 +87,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- ⏱️ SNOOZE -->
+            <!-- SNOOZE -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -153,7 +153,7 @@
                 </RadioGroup>
             </LinearLayout>
 
-            <!-- 🌙 APPARENCE -->
+            <!-- APPARENCE -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -209,7 +209,7 @@
         android:elevation="12dp"
         android:gravity="center_vertical">
 
-        <!-- 🏠 Accueil -->
+        <!-- Accueil -->
         <LinearLayout
             android:id="@+id/navAccueil"
             android:layout_width="0dp"
@@ -233,7 +233,7 @@
                 android:textColor="@color/textGray"/>
         </LinearLayout>
 
-        <!-- ⚙️ Paramètres -->
+        <!-- Paramètres -->
         <LinearLayout
             android:id="@+id/navParametres"
             android:layout_width="0dp"
@@ -257,7 +257,7 @@
                 android:textColor="@color/textGray"/>
         </LinearLayout>
 
-        <!-- ➕ Ajouter -->
+        <!-- Ajouter -->
         <FrameLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -274,7 +274,7 @@
                 app:tint="#FFFFFF"/>
         </FrameLayout>
 
-        <!-- 🔔 Rappels -->
+        <!-- Rappels -->
         <LinearLayout
             android:id="@+id/navRappels"
             android:layout_width="0dp"

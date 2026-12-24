@@ -19,7 +19,7 @@ public class Medicament {
     private String photoUri;
     private String dateFin;
 
-    // 👇 NOUVEAUX CHAMPS
+    // NOUVEAUX CHAMPS
     private int stock;
     private int seuilAlerte;
 

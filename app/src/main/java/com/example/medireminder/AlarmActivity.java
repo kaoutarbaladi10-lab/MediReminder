@@ -42,7 +42,7 @@ public class AlarmActivity extends AppCompatActivity {
         dosage = getIntent().getStringExtra("dosage");
         heure = getIntent().getStringExtra("heure");
 
-        ((TextView) findViewById(R.id.tvAlarmNom)).setText("💊 " + (nom != null ? nom : ""));
+        ((TextView) findViewById(R.id.tvAlarmNom)).setText("" + (nom != null ? nom : ""));
         ((TextView) findViewById(R.id.tvAlarmDosage)).setText(
                 (dosage != null ? dosage : "") + " • " + (heure != null ? heure : ""));
 
@@ -64,8 +64,8 @@ public class AlarmActivity extends AppCompatActivity {
                 finish();
                 return;
             }
-            ReminderScheduler.reporter(this, medId, nom, dosage, heure, 5);
-            Toast.makeText(this, "Rappel reporté dans 5 minutes", Toast.LENGTH_SHORT).show();
+            ReminderScheduler.reporter(this, medId, nom, dosage, heure, new PreferencesHelper(this).getSnoozeMinutes());
+            Toast.makeText(this, "Rappel reporté plus tard", Toast.LENGTH_SHORT).show();
             finish();
         });
     }

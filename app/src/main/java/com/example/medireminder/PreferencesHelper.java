@@ -17,7 +17,7 @@ public class PreferencesHelper {
                 .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
-    // 🔔 Seuil d'alerte (défaut 5)
+    // Seuil d'alerte (défaut 5)
     public int getSeuilAlerte() {
         return prefs.getInt(KEY_SEUIL, 5);
     }
@@ -26,7 +26,7 @@ public class PreferencesHelper {
         prefs.edit().putInt(KEY_SEUIL, seuil).apply();
     }
 
-    // ⏱️ Snooze (défaut 5 minutes)
+    // Snooze (défaut 5 minutes)
     public int getSnoozeMinutes() {
         return prefs.getInt(KEY_SNOOZE, 5);
     }
@@ -35,7 +35,7 @@ public class PreferencesHelper {
         prefs.edit().putInt(KEY_SNOOZE, minutes).apply();
     }
 
-    // 🌙 Mode sombre (défaut false)
+    // Mode sombre (défaut false)
     public boolean isModeSombre() {
         return prefs.getBoolean(KEY_SOMBRE, false);
     }

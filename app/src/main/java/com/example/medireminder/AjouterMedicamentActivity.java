@@ -57,7 +57,7 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
         editIntervalle = findViewById(R.id.editIntervalle);
         editDureeValeur = findViewById(R.id.editDureeValeur);
         editNotes = findViewById(R.id.editNotes);
-        editStock = findViewById(R.id.editStock);   // 👈 NOUVEAU
+        editStock = findViewById(R.id.editStock);   // NOUVEAU
         spinnerFrequence = findViewById(R.id.spinnerFrequence);
         spinnerDuree = findViewById(R.id.spinnerDuree);
         zonePhoto = findViewById(R.id.zonePhoto);
@@ -121,7 +121,7 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
             ancienneDateFin = intent.getStringExtra("dateFin");
             anciennePhoto = intent.getStringExtra("photoUri");
             anciennesNotes = intent.getStringExtra("notes");
-            stockExistant = intent.getIntExtra("stock", 20);   // 👈 NOUVEAU
+            stockExistant = intent.getIntExtra("stock", 20);   // NOUVEAU
             boolean ancienPris = intent.getBooleanExtra("pris", false);
 
             ((TextView) findViewById(R.id.tvTitreAjout)).setText("Modifier un médicament");
@@ -132,7 +132,7 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
             heureSelectionnee = ancienneHeure;
             editHeure.setText(ancienneHeure);
             editNotes.setText(anciennesNotes);
-            editStock.setText(String.valueOf(stockExistant));   // 👈 NOUVEAU
+            editStock.setText(String.valueOf(stockExistant));   // NOUVEAU
 
             for (int i = 0; i < frequences.length; i++) {
                 if (frequences[i].equals(ancienneFrequence)) {
@@ -177,6 +177,12 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
         }
 
         btnAjouter.setOnClickListener(v -> valider());
+        findViewById(R.id.btnRetour).setOnClickListener(v -> finish());
+        Spinner type = findViewById(R.id.spinnerType);
+        String[] types = {"Comprimé", "Gélule", "Sirop", "Injection"};
+        type.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, types));
+        String actuel = getSharedPreferences("types", MODE_PRIVATE).getString(editNom.getText().toString(), "Comprimé");
+        type.setSelection(java.util.Arrays.asList(types).indexOf(actuel));
     }
 
     private void valider() {
@@ -236,7 +242,7 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
         data.putExtra("notes", editNotes.getText().toString());
         data.putExtra("photoUri", photoUri);
         data.putExtra("dateFin", dateFin);
-        data.putExtra("stock", stock);   // 👈 NOUVEAU
+        data.putExtra("stock", stock);   // NOUVEAU
 
         if (modeEdition) {
             data.putExtra("modeEdition", true);
@@ -248,6 +254,8 @@ public class AjouterMedicamentActivity extends AppCompatActivity {
             data.putExtra("pris", ancienPris);
         }
 
+        getSharedPreferences("types", MODE_PRIVATE).edit()
+                .putString(nom, ((Spinner) findViewById(R.id.spinnerType)).getSelectedItem().toString()).apply();
         setResult(RESULT_OK, data);
         finish();
     }

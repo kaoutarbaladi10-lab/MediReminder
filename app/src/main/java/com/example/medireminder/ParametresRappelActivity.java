@@ -48,7 +48,7 @@ public class ParametresRappelActivity extends AppCompatActivity {
 
         // ===== BARRE DE NAVIGATION =====
 
-        // 🏠 Accueil
+        // Accueil
         LinearLayout navAccueil = findViewById(R.id.navAccueil);
         navAccueil.setOnClickListener(v -> {
             Intent intent = new Intent(this, MainActivity.class);
@@ -57,18 +57,18 @@ public class ParametresRappelActivity extends AppCompatActivity {
             finish();
         });
 
-        // ⚙️ Paramètres
+        // Paramètres
         LinearLayout navParametres = findViewById(R.id.navParametres);
         navParametres.setOnClickListener(v -> {
             startActivity(new Intent(this, ParametresActivity.class));
             finish();
         });
 
-        // ➕ Ajouter
+        // Ajouter
         ImageView btnPlus = findViewById(R.id.btnPlus);
         btnPlus.setOnClickListener(v ->
                 startActivity(new Intent(this, AjouterMedicamentActivity.class)));
 
-        // 🔔 Rappels : on est déjà dessus, rien à faire
+        // Rappels : on est déjà dessus, rien à faire
     }
 }

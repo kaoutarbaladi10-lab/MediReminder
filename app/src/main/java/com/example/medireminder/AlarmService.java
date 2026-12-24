@@ -58,7 +58,7 @@ public class AlarmService extends Service {
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                .setContentTitle("⏰ Alarme médicament")
+                .setContentTitle("Alarme médicament")
                 .setContentText(nom + " (" + dosage + ") à " + heure)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)

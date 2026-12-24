@@ -151,24 +151,23 @@ public class MainActivity extends AppCompatActivity {
 
         // ⚙️ Paramètres
 
-        LinearLayout navParametres = findViewById(R.id.navParametres);
-        navParametres.setOnClickListener(v ->
-                startActivity(new Intent(this, ParametresActivity.class)));
-
-// 🔔 Rappels
-        LinearLayout navRappels = findViewById(R.id.navRappels);
-        navRappels.setOnClickListener(v ->
-                startActivity(new Intent(this, ParametresRappelActivity.class)));
-
-        chargerRappelsDepuisRoom();
-
-        // 🏠 Accueil
-        LinearLayout navAccueil = findViewById(R.id.navAccueil);
-        navAccueil.setOnClickListener(v -> {
-            // On est déjà sur MainActivity : remonter en haut de la page
-            ScrollView scroll = findViewById(R.id.scrollContenu);
-            if (scroll != null) scroll.smoothScrollTo(0, 0);
-        });
+        int[] pages = {R.id.pageHome, R.id.pageMeds, R.id.pageStats, R.id.pagePlus};
+        int[] onglets = {R.id.navAccueil, R.id.navMeds, R.id.navStats, R.id.navPlus};
+        for (int i = 0; i < 4; i++) {
+            final int k = i;
+            findViewById(onglets[i]).setOnClickListener(v -> {
+                for (int j = 0; j < 4; j++) {
+                    findViewById(pages[j]).setVisibility(j == k ? View.VISIBLE : View.GONE);
+                    findViewById(onglets[j]).setAlpha(j == k ? 1f : 0.45f);
+                }
+            });
+        }
+        findViewById(R.id.navAccueil).performClick();
+        findViewById(R.id.btnPlus2).setOnClickListener(v -> btnPlus.performClick());
+        findViewById(R.id.btnCloche).setOnClickListener(v -> startActivity(new Intent(this, ParametresRappelActivity.class)));
+        findViewById(R.id.btnModeRappel).setOnClickListener(v -> startActivity(new Intent(this, ParametresRappelActivity.class)));
+        findViewById(R.id.btnReglages).setOnClickListener(v -> startActivity(new Intent(this, ParametresActivity.class)));
+        ((TextView) findViewById(R.id.tvDate)).setText(new java.text.SimpleDateFormat("EEEE d MMMM yyyy", Locale.FRANCE).format(new java.util.Date()));
     }
 
     @Override
@@ -222,25 +221,56 @@ public class MainActivity extends AppCompatActivity {
 
     private void chargerRappelsDansUi() {
         new Thread(() -> {
+            android.content.SharedPreferences h = getSharedPreferences("histo", MODE_PRIVATE);
+            String jour = cle(java.util.Calendar.getInstance());
             List<Medicament> tous = repo.getAll();
-            Log.d("TEST_ROOM", "Chargement : total=" + tous.size());
-
+            if (!jour.equals(h.getString("jour", jour))) {
+                for (Medicament x : tous) { x.setPris(false); repo.update(x); }
+            }
+            h.edit().putString("jour", jour).apply();
+            tous.sort((x, y) -> x.getHeureRappel().compareTo(y.getHeureRappel()));
             runOnUiThread(() -> {
                 rappels.clear();
                 containerRappels.removeAllViews();
-
-                for (Medicament m : tous) {
-                    Rappel r = new Rappel(m, m.getHeureRappel());
-                    r.setPris(m.isPris());
+                LinearLayout liste = findViewById(R.id.listeJour);
+                liste.removeAllViews();
+                Medicament suivant = null;
+                for (Medicament x : tous) {
+                    Rappel r = new Rappel(x, x.getHeureRappel());
+                    r.setPris(x.isPris());
                     rappels.add(r);
                     afficherRappel(r);
+                    TextView t = new TextView(this);
+                    t.setText(x.getHeureRappel() + "    " + x.getNom());
+                    t.setTextSize(15);
+                    t.setPadding(0, 12, 0, 12);
+                    t.setTextColor(getColor(R.color.textDark));
+                    t.setCompoundDrawablesWithIntrinsicBounds(0, 0, x.isPris() ? R.drawable.ic_check : R.drawable.ic_clock, 0);
+                    liste.addView(t);
+                    if (suivant == null && !x.isPris()) suivant = x;
                 }
-                TextView tvEmpty = findViewById(R.id.tvEmptyState);
-                if (tvEmpty != null) {
-                    tvEmpty.setVisibility(tous.isEmpty() ? View.VISIBLE : View.GONE);
-                }
+                Medicament s = suivant;
+                ((TextView) findViewById(R.id.tvProchain)).setText(s == null ? "--:--" : s.getHeureRappel());
+                ((TextView) findViewById(R.id.tvNext)).setText(s == null ? "Aucune prise en attente" : s.getNom() + "\n" + s.getDosage());
+                findViewById(R.id.btnPrendre).setEnabled(s != null);
+                findViewById(R.id.btnPrendre).setOnClickListener(v -> prendre(s));
                 majStats();
             });
+        }).start();
+    }
+
+    private void prendre(Medicament med) {
+        if (med.getStock() <= 0) {
+            android.widget.Toast.makeText(this, "Plus de comprimés", android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        int stock = med.getStock() - 1;
+        med.setPris(true);
+        med.setStock(stock);
+        new Thread(() -> {
+            repo.update(med);
+            repo.updateStockParGroupe(med.getNom(), med.getDosage(), med.getFrequence(), stock);
+            chargerRappelsDansUi();
         }).start();
     }
 
@@ -269,13 +299,40 @@ public class MainActivity extends AppCompatActivity {
         return heures;
     }
 
+    private String cle(java.util.Calendar c) {
+        return new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(c.getTime());
+    }
+
+    private void anneau(int barre, int texte, int pct) {
+        ((android.widget.ProgressBar) findViewById(barre)).setProgress(pct);
+        ((TextView) findViewById(texte)).setText(pct + "%");
+    }
+
     private void majStats() {
-        int total = rappels.size();
         int pris = 0;
         for (Rappel r : rappels) if (r.isPris()) pris++;
-        statTotal.setText(String.valueOf(total));
-        statPris.setText(String.valueOf(pris));
-        statRestants.setText(String.valueOf(total - pris));
+        int pct = rappels.isEmpty() ? 0 : pris * 100 / rappels.size();
+        anneau(R.id.progressJour, R.id.tvPourcent, pct);
+        android.content.SharedPreferences h = getSharedPreferences("histo", MODE_PRIVATE);
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        if (!rappels.isEmpty()) h.edit().putInt(cle(c), pct).apply();
+        c.add(java.util.Calendar.DAY_OF_YEAR, -((c.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7));
+        int[] barres = {R.id.bar0, R.id.bar1, R.id.bar2, R.id.bar3, R.id.bar4, R.id.bar5, R.id.bar6};
+        int somme = 0, n = 0;
+        for (int id : barres) {
+            int v = h.getInt(cle(c), -1);
+            if (v >= 0) { somme += v; n++; }
+            View b = findViewById(id);
+            b.getLayoutParams().height = (int) ((4 + Math.max(v, 0) * 0.8f) * getResources().getDisplayMetrics().density);
+            b.requestLayout();
+            c.add(java.util.Calendar.DAY_OF_YEAR, 1);
+        }
+        anneau(R.id.progressSemaine, R.id.tvSemaine, n == 0 ? 0 : somme / n);
+        java.util.Calendar d = java.util.Calendar.getInstance();
+        if (pct < 100) d.add(java.util.Calendar.DAY_OF_YEAR, -1);
+        int serie = 0;
+        while (h.getInt(cle(d), 0) == 100) { serie++; d.add(java.util.Calendar.DAY_OF_YEAR, -1); }
+        ((TextView) findViewById(R.id.tvSerie)).setText("Série actuelle : " + serie + " j");
     }
 
     private String copierImageDansApp(String uriString) {
@@ -330,217 +387,35 @@ public class MainActivity extends AppCompatActivity {
 
     private void afficherRappel(Rappel rappel) {
         Medicament med = rappel.getMedicament();
-
-        CardView card = new CardView(this);
-        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        cp.setMargins(0, 0, 0, 14);
-        card.setLayoutParams(cp);
-        card.setRadius(18f);
-        card.setCardElevation(3f);
-        card.setCardBackgroundColor(rappel.isPris()
-                ? Color.parseColor("#F0FDF4") : Color.WHITE);
-
-        LinearLayout inner = new LinearLayout(this);
-        inner.setOrientation(LinearLayout.VERTICAL);
-        inner.setPadding(20, 18, 20, 18);
-
-        // Ligne du haut : photo + nom + boutons
-        LinearLayout ligneHaut = new LinearLayout(this);
-        ligneHaut.setOrientation(LinearLayout.HORIZONTAL);
-        ligneHaut.setGravity(Gravity.CENTER_VERTICAL);
-
-        if (med.getPhotoUri() != null && !med.getPhotoUri().isEmpty()) {
-            try {
-                ImageView imageMed = new ImageView(this);
-                int size = (int) (56 * getResources().getDisplayMetrics().density);
-                LinearLayout.LayoutParams imgParams = new LinearLayout.LayoutParams(size, size);
-                imgParams.setMargins(0, 0, 14, 0);
-                imageMed.setLayoutParams(imgParams);
-                imageMed.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                imageMed.setImageURI(Uri.fromFile(new java.io.File(med.getPhotoUri())));
-                ligneHaut.addView(imageMed);
-            } catch (Exception e) {
-                Log.e("TEST_ROOM", "Image non accessible", e);
-            }
-        }
-
-        TextView tvNom = new TextView(this);
-        tvNom.setText(med.getNom() + "\n" + med.getDosage());
-        tvNom.setTextSize(15f);
-        tvNom.setTypeface(null, Typeface.BOLD);
-        tvNom.setTextColor(Color.parseColor("#0F172A"));
-        LinearLayout.LayoutParams nomParams = new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        tvNom.setLayoutParams(nomParams);
-        if (rappel.isPris()) {
-            tvNom.setPaintFlags(tvNom.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-        }
-
-        // === TAILLE COMMUNE POUR LES 3 BOUTONS ===
-        int hauteurBtn = (int) (40 * getResources().getDisplayMetrics().density);
-        int largeurCarre = (int) (40 * getResources().getDisplayMetrics().density);
-        int largeurPris = (int) (95 * getResources().getDisplayMetrics().density);
-
-        LinearLayout.LayoutParams paramsCarre = new LinearLayout.LayoutParams(largeurCarre, hauteurBtn);
-        paramsCarre.setMargins(4, 0, 0, 0);
-
-        LinearLayout.LayoutParams paramsPris = new LinearLayout.LayoutParams(largeurPris, hauteurBtn);
-        paramsPris.setMargins(4, 0, 0, 0);
-
-        // ✎ Modifier
-        Button btnModifier = new Button(this);
-        btnModifier.setText("✎");
-        btnModifier.setTextSize(14f);
-        btnModifier.setAllCaps(false);
-        btnModifier.setPadding(0, 0, 0, 0);
-        btnModifier.setBackgroundColor(Color.parseColor("#F59E0B"));
-        btnModifier.setTextColor(Color.WHITE);
-        btnModifier.setLayoutParams(paramsCarre);
-        btnModifier.setGravity(Gravity.CENTER);
-        btnModifier.setMinHeight(0);
-        btnModifier.setMinimumHeight(0);
-        btnModifier.setMinWidth(0);
-        btnModifier.setMinimumWidth(0);
-        btnModifier.setOnClickListener(v -> ouvrirEdition(med));
-
-        // ✓ Marquer pris / Pris
-        Button btnPris = new Button(this);
-        btnPris.setText(rappel.isPris() ? "Pris" : "Marquer pris");
-        btnPris.setTextSize(11f);
-        btnPris.setAllCaps(false);
-        btnPris.setPadding(0, 0, 0, 0);
-        btnPris.setBackgroundColor(rappel.isPris()
-                ? Color.parseColor("#22C55E") : Color.parseColor("#2563EB"));
-        btnPris.setTextColor(Color.WHITE);
-        btnPris.setEnabled(!rappel.isPris());
-        btnPris.setLayoutParams(paramsPris);
-        btnPris.setGravity(Gravity.CENTER);
-        btnPris.setMinHeight(0);
-        btnPris.setMinimumHeight(0);
-        btnPris.setMinWidth(0);
-        btnPris.setMinimumWidth(0);
-
-        btnPris.setOnClickListener(v -> {
-            if (med.getStock() <= 0) {
-                new android.app.AlertDialog.Builder(this)
-                        .setTitle("Plus de comprimés")
-                        .setMessage("Il n'y a plus de " + med.getNom() + ".")
-                        .setPositiveButton("OK", null)
-                        .show();
-                return;
-            }
-            int nouveauStock = Math.max(0, med.getStock() - 1);
-            rappel.setPris(true);
-            med.setPris(true);
-            med.setStock(nouveauStock);
-
-            btnPris.setText("Pris");
-            btnPris.setBackgroundColor(Color.parseColor("#22C55E"));
-            btnPris.setEnabled(false);
-            card.setCardBackgroundColor(Color.parseColor("#F0FDF4"));
-            tvNom.setPaintFlags(tvNom.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-            majStats();
-
-            new Thread(() -> {
-                try {
-                    repo.update(med);
-                    repo.updateStockParGroupe(med.getNom(), med.getDosage(), med.getFrequence(), nouveauStock);
-                } catch (Exception e) {
-                    Log.e("TEST_ROOM", "Erreur update", e);
-                }
-            }).start();
-        });
-
-        // ✕ Supprimer
-        Button btnSuppr = new Button(this);
-        btnSuppr.setText("✕");
-        btnSuppr.setTextSize(14f);
-        btnSuppr.setAllCaps(false);
-        btnSuppr.setPadding(0, 0, 0, 0);
-        btnSuppr.setBackgroundColor(Color.parseColor("#EF4444"));
-        btnSuppr.setTextColor(Color.WHITE);
-        btnSuppr.setLayoutParams(paramsCarre);
-        btnSuppr.setGravity(Gravity.CENTER);
-        btnSuppr.setMinHeight(0);
-        btnSuppr.setMinimumHeight(0);
-        btnSuppr.setMinWidth(0);
-        btnSuppr.setMinimumWidth(0);
-        btnSuppr.setOnClickListener(v -> {
-            new android.app.AlertDialog.Builder(this)
-                    .setTitle("Supprimer")
-                    .setMessage("Supprimer " + med.getNom() + " ?")
-                    .setPositiveButton("Oui", (d, w) -> {
-                        new Thread(() -> {
-                            try {
-                                for (Rappel r : rappels) {
-                                    Medicament m = r.getMedicament();
-                                    if (m.getNom().equals(med.getNom())
-                                            && m.getDosage().equals(med.getDosage())
-                                            && m.getFrequence().equals(med.getFrequence())) {
-                                        ReminderScheduler.cancel(MainActivity.this, m.getId());
-                                    }
-                                }
-                                repo.deleteByGroupe(med.getNom(), med.getDosage(), med.getFrequence());
-                                runOnUiThread(this::chargerRappelsDansUi);
-                            } catch (Exception e) {
-                                Log.e("TEST_ROOM", "Erreur suppression", e);
-                            }
-                        }).start();
-                    })
-                    .setNegativeButton("Non", null)
-                    .show();
-        });
-
-        ligneHaut.addView(tvNom);
-        ligneHaut.addView(btnModifier);
-        ligneHaut.addView(btnPris);
-        ligneHaut.addView(btnSuppr);
-
-        // Heure + fréquence
-        TextView tvHeure = new TextView(this);
-        String texteHeure = rappel.getHeure() + " • " + med.getFrequence();
-        if (med.getIntervalleHeures() > 0) {
-            texteHeure += " (toutes les " + med.getIntervalleHeures() + "h)";
-        }
-        tvHeure.setText(texteHeure);
-        tvHeure.setTextSize(13f);
-        tvHeure.setTextColor(Color.parseColor("#2563EB"));
-        tvHeure.setPadding(0, 8, 0, 0);
-
-        // Badge stock
-        TextView tvStock = new TextView(this);
-        int stock = med.getStock();
-        int seuil = new PreferencesHelper(this).getSeuilAlerte();
-        if (stock <= 0) {
-            tvStock.setText("Plus de comprimés");
-            tvStock.setTextColor(Color.parseColor("#DC2626"));
-        } else if (stock <= seuil) {
-            tvStock.setText("Plus que " + stock + " comprimés");
-            tvStock.setTextColor(Color.parseColor("#B45309"));
-        } else {
-            tvStock.setText(stock + " comprimés");
-            tvStock.setTextColor(Color.parseColor("#16A34A"));
-        }
-        tvStock.setTextSize(12f);
-        tvStock.setTypeface(null, Typeface.BOLD);
-        tvStock.setPadding(0, 6, 0, 0);
-
-        inner.addView(ligneHaut);
-        inner.addView(tvHeure);
-        inner.addView(tvStock);
-
-        if (med.getDateFin() != null && !med.getDateFin().isEmpty()) {
-            TextView tvFin = new TextView(this);
-            tvFin.setText("Jusqu'au " + med.getDateFin());
-            tvFin.setTextSize(12f);
-            tvFin.setTextColor(Color.parseColor("#94A3B8"));
-            tvFin.setPadding(0, 4, 0, 0);
-            inner.addView(tvFin);
-        }
-
-        card.addView(inner);
-        containerRappels.addView(card);
+        View v = getLayoutInflater().inflate(R.layout.item_rappel, containerRappels, false);
+        ((TextView) v.findViewById(R.id.tvNom)).setText(med.getNom());
+        String type = getSharedPreferences("types", MODE_PRIVATE).getString(med.getNom(), "Comprimé");
+        ((TextView) v.findViewById(R.id.tvDetail)).setText(type + ", " + med.getDosage());
+        ((TextView) v.findViewById(R.id.tvHeure)).setText(med.getHeureRappel());
+        ((TextView) v.findViewById(R.id.tvStock)).setText(med.getStock() <= new PreferencesHelper(this).getSeuilAlerte()
+                ? "Stock faible : " + med.getStock() : "Actif");
+        ImageView photo = v.findViewById(R.id.ivPhoto);
+        int[] pilules = {R.drawable.ic_pill_y, R.drawable.ic_pill, R.drawable.ic_pill_b};
+        photo.setImageResource(pilules[containerRappels.getChildCount() % 3]);
+        if (med.getPhotoUri() != null && !med.getPhotoUri().isEmpty())
+            photo.setImageURI(Uri.fromFile(new java.io.File(med.getPhotoUri())));
+        Button b = v.findViewById(R.id.btnPris);
+        if (med.isPris()) { b.setText("Pris"); b.setEnabled(false); b.setBackgroundResource(R.drawable.bg_button_green); }
+        b.setOnClickListener(x -> prendre(med));
+        v.findViewById(R.id.btnModifier).setOnClickListener(x -> ouvrirEdition(med));
+        v.findViewById(R.id.btnSuppr).setOnClickListener(x -> new android.app.AlertDialog.Builder(this)
+                .setMessage("Supprimer " + med.getNom() + " ?")
+                .setNegativeButton("Non", null)
+                .setPositiveButton("Oui", (d, w) -> new Thread(() -> {
+                    for (Medicament o : repo.getAll())
+                        if (o.getNom().equals(med.getNom()) && o.getDosage().equals(med.getDosage())
+                                && o.getFrequence().equals(med.getFrequence()))
+                            ReminderScheduler.cancel(this, o.getId());
+                    repo.deleteByGroupe(med.getNom(), med.getDosage(), med.getFrequence());
+                    chargerRappelsDansUi();
+                }).start())
+                .show());
+        containerRappels.addView(v);
     }
 
     private void ouvrirEdition(Medicament med) {
