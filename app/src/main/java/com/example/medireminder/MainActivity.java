@@ -14,6 +14,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -66,26 +67,32 @@ public class MainActivity extends AppCompatActivity {
                         new Thread(() -> {
                             try {
                                 List<Medicament> tous = repo.getAll();
+                                java.util.Map<String, Boolean> etatsPris = new java.util.HashMap<>();
+
+                                // 1. Annuler les alarmes et mémoriser l'état "pris" par heure
                                 for (Medicament m : tous) {
                                     if (m.getNom().equals(ancienNom)
                                             && m.getDosage().equals(ancienDosage)
                                             && m.getFrequence().equals(ancienneFrequence)) {
                                         ReminderScheduler.cancel(MainActivity.this, m.getId());
+                                        etatsPris.put(m.getHeureRappel(), m.isPris());
                                         Log.d("TEST_ROOM", "Annulée alarme id=" + m.getId());
                                     }
                                 }
 
+                                // 2. Supprimer l'ancien groupe
                                 repo.deleteByGroupe(ancienNom, ancienDosage, ancienneFrequence);
 
+                                // 3. Réinsérer les nouvelles lignes en conservant l'état "pris" par heure
                                 for (String h : heures) {
                                     Medicament m = new Medicament(nom, dosage, h);
                                     m.setFrequence(frequence);
                                     m.setNotes(notes);
                                     m.setIntervalleHeures(intervalle);
                                     m.setPhotoUri(photoLocale);
-                                    m.setPris(false);
                                     m.setDateFin(dateFin);
                                     m.setStock(stock);
+                                    m.setPris(etatsPris.getOrDefault(h, false));
                                     long id = repo.insert(m);
                                     ReminderScheduler.schedule(MainActivity.this, (int) id, nom, dosage, h);
                                     Log.d("TEST_ROOM", "Nouvelle id=" + id + " pour " + h);
@@ -228,6 +235,10 @@ public class MainActivity extends AppCompatActivity {
                     rappels.add(r);
                     afficherRappel(r);
                 }
+                TextView tvEmpty = findViewById(R.id.tvEmptyState);
+                if (tvEmpty != null) {
+                    tvEmpty.setVisibility(tous.isEmpty() ? View.VISIBLE : View.GONE);
+                }
                 majStats();
             });
         }).start();
@@ -326,13 +337,15 @@ public class MainActivity extends AppCompatActivity {
         cp.setMargins(0, 0, 0, 14);
         card.setLayoutParams(cp);
         card.setRadius(18f);
-        card.setCardElevation(4f);
-        card.setCardBackgroundColor(rappel.isPris() ? Color.parseColor("#F0FDF4") : Color.WHITE);
+        card.setCardElevation(3f);
+        card.setCardBackgroundColor(rappel.isPris()
+                ? Color.parseColor("#F0FDF4") : Color.WHITE);
 
         LinearLayout inner = new LinearLayout(this);
         inner.setOrientation(LinearLayout.VERTICAL);
-        inner.setPadding(32, 28, 32, 28);
+        inner.setPadding(20, 18, 20, 18);
 
+        // Ligne du haut : photo + nom + boutons
         LinearLayout ligneHaut = new LinearLayout(this);
         ligneHaut.setOrientation(LinearLayout.HORIZONTAL);
         ligneHaut.setGravity(Gravity.CENTER_VERTICAL);
@@ -340,9 +353,9 @@ public class MainActivity extends AppCompatActivity {
         if (med.getPhotoUri() != null && !med.getPhotoUri().isEmpty()) {
             try {
                 ImageView imageMed = new ImageView(this);
-                int size = (int) (48 * getResources().getDisplayMetrics().density);
+                int size = (int) (56 * getResources().getDisplayMetrics().density);
                 LinearLayout.LayoutParams imgParams = new LinearLayout.LayoutParams(size, size);
-                imgParams.setMargins(0, 0, 16, 0);
+                imgParams.setMargins(0, 0, 14, 0);
                 imageMed.setLayoutParams(imgParams);
                 imageMed.setScaleType(ImageView.ScaleType.CENTER_CROP);
                 imageMed.setImageURI(Uri.fromFile(new java.io.File(med.getPhotoUri())));
@@ -353,8 +366,8 @@ public class MainActivity extends AppCompatActivity {
         }
 
         TextView tvNom = new TextView(this);
-        tvNom.setText("💊 " + med.getNom() + " • " + med.getDosage());
-        tvNom.setTextSize(16f);
+        tvNom.setText(med.getNom() + "\n" + med.getDosage());
+        tvNom.setTextSize(15f);
         tvNom.setTypeface(null, Typeface.BOLD);
         tvNom.setTextColor(Color.parseColor("#0F172A"));
         LinearLayout.LayoutParams nomParams = new LinearLayout.LayoutParams(
@@ -364,47 +377,60 @@ public class MainActivity extends AppCompatActivity {
             tvNom.setPaintFlags(tvNom.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
         }
 
+        // === TAILLE COMMUNE POUR LES 3 BOUTONS ===
+        int hauteurBtn = (int) (40 * getResources().getDisplayMetrics().density);
+        int largeurCarre = (int) (40 * getResources().getDisplayMetrics().density);
+        int largeurPris = (int) (95 * getResources().getDisplayMetrics().density);
+
+        LinearLayout.LayoutParams paramsCarre = new LinearLayout.LayoutParams(largeurCarre, hauteurBtn);
+        paramsCarre.setMargins(4, 0, 0, 0);
+
+        LinearLayout.LayoutParams paramsPris = new LinearLayout.LayoutParams(largeurPris, hauteurBtn);
+        paramsPris.setMargins(4, 0, 0, 0);
+
+        // ✎ Modifier
         Button btnModifier = new Button(this);
         btnModifier.setText("✎");
         btnModifier.setTextSize(14f);
         btnModifier.setAllCaps(false);
-        btnModifier.setPadding(16, 0, 16, 0);
+        btnModifier.setPadding(0, 0, 0, 0);
         btnModifier.setBackgroundColor(Color.parseColor("#F59E0B"));
         btnModifier.setTextColor(Color.WHITE);
+        btnModifier.setLayoutParams(paramsCarre);
+        btnModifier.setGravity(Gravity.CENTER);
         btnModifier.setMinHeight(0);
         btnModifier.setMinimumHeight(0);
         btnModifier.setMinWidth(0);
         btnModifier.setMinimumWidth(0);
         btnModifier.setOnClickListener(v -> ouvrirEdition(med));
 
+        // ✓ Marquer pris / Pris
         Button btnPris = new Button(this);
         btnPris.setText(rappel.isPris() ? "✓ Pris" : "Marquer pris");
-        btnPris.setTextSize(12f);
+        btnPris.setTextSize(11f);
         btnPris.setAllCaps(false);
-        btnPris.setPadding(24, 0, 24, 0);
-        btnPris.setBackgroundColor(rappel.isPris() ? Color.parseColor("#22C55E") : Color.parseColor("#2563EB"));
+        btnPris.setPadding(0, 0, 0, 0);
+        btnPris.setBackgroundColor(rappel.isPris()
+                ? Color.parseColor("#22C55E") : Color.parseColor("#2563EB"));
         btnPris.setTextColor(Color.WHITE);
         btnPris.setEnabled(!rappel.isPris());
+        btnPris.setLayoutParams(paramsPris);
+        btnPris.setGravity(Gravity.CENTER);
         btnPris.setMinHeight(0);
         btnPris.setMinimumHeight(0);
         btnPris.setMinWidth(0);
         btnPris.setMinimumWidth(0);
 
         btnPris.setOnClickListener(v -> {
-            // Bloquer si plus de comprimés
             if (med.getStock() <= 0) {
                 new android.app.AlertDialog.Builder(this)
                         .setTitle("Plus de comprimés")
-                        .setMessage("Il n'y a plus de " + med.getNom() + ". Ajoutez des comprimés avant de marquer comme pris.")
+                        .setMessage("Il n'y a plus de " + med.getNom() + ".")
                         .setPositiveButton("OK", null)
                         .show();
                 return;
             }
-
-            // Décrémenter le stock UNE SEULE FOIS pour tout le groupe
             int nouveauStock = Math.max(0, med.getStock() - 1);
-
-            // Mettre à jour l'UI de la carte cliquée uniquement
             rappel.setPris(true);
             med.setPris(true);
             med.setStock(nouveauStock);
@@ -418,29 +444,28 @@ public class MainActivity extends AppCompatActivity {
 
             new Thread(() -> {
                 try {
-                    // 1. Mettre à jour uniquement cette prise comme "pris"
                     repo.update(med);
-
-                    // 2. Mettre à jour le stock sur TOUTES les lignes du même médicament
                     repo.updateStockParGroupe(med.getNom(), med.getDosage(), med.getFrequence(), nouveauStock);
                 } catch (Exception e) {
-                    Log.e("TEST_ROOM", "Erreur update stock groupe", e);
+                    Log.e("TEST_ROOM", "Erreur update", e);
                 }
             }).start();
         });
 
+        // ✕ Supprimer
         Button btnSuppr = new Button(this);
         btnSuppr.setText("✕");
-        btnSuppr.setTextSize(12f);
+        btnSuppr.setTextSize(14f);
         btnSuppr.setAllCaps(false);
-        btnSuppr.setPadding(16, 0, 16, 0);
+        btnSuppr.setPadding(0, 0, 0, 0);
         btnSuppr.setBackgroundColor(Color.parseColor("#EF4444"));
         btnSuppr.setTextColor(Color.WHITE);
+        btnSuppr.setLayoutParams(paramsCarre);
+        btnSuppr.setGravity(Gravity.CENTER);
         btnSuppr.setMinHeight(0);
         btnSuppr.setMinimumHeight(0);
         btnSuppr.setMinWidth(0);
         btnSuppr.setMinimumWidth(0);
-
         btnSuppr.setOnClickListener(v -> {
             new android.app.AlertDialog.Builder(this)
                     .setTitle("Supprimer")
@@ -472,20 +497,18 @@ public class MainActivity extends AppCompatActivity {
         ligneHaut.addView(btnPris);
         ligneHaut.addView(btnSuppr);
 
+        // Heure + fréquence
         TextView tvHeure = new TextView(this);
-        String texteHeure = "⏰ " + rappel.getHeure() + "   |   " + med.getFrequence();
+        String texteHeure = rappel.getHeure() + " • " + med.getFrequence();
         if (med.getIntervalleHeures() > 0) {
             texteHeure += " (toutes les " + med.getIntervalleHeures() + "h)";
         }
         tvHeure.setText(texteHeure);
         tvHeure.setTextSize(13f);
-        tvHeure.setTextColor(Color.parseColor("#64748B"));
-        tvHeure.setPadding(0, 6, 0, 0);
+        tvHeure.setTextColor(Color.parseColor("#2563EB"));
+        tvHeure.setPadding(0, 8, 0, 0);
 
-        inner.addView(ligneHaut);
-        inner.addView(tvHeure);
-
-        // 👇 Badge nombre de comprimés (sans le mot "stock")
+        // Badge stock
         TextView tvStock = new TextView(this);
         int stock = med.getStock();
         int seuil = new PreferencesHelper(this).getSeuilAlerte();
@@ -493,20 +516,23 @@ public class MainActivity extends AppCompatActivity {
             tvStock.setText("🔴 Plus de comprimés");
             tvStock.setTextColor(Color.parseColor("#DC2626"));
         } else if (stock <= seuil) {
-            tvStock.setText("⚠️ Attention : plus que " + stock + " comprimés");
-            tvStock.setTextColor(Color.parseColor("#F59E0B"));
+            tvStock.setText("⚠️ Plus que " + stock + " comprimés");
+            tvStock.setTextColor(Color.parseColor("#B45309"));
         } else {
-            tvStock.setText("💊 " + stock + " comprimés");
+            tvStock.setText(stock + " comprimés");
             tvStock.setTextColor(Color.parseColor("#16A34A"));
         }
         tvStock.setTextSize(12f);
         tvStock.setTypeface(null, Typeface.BOLD);
         tvStock.setPadding(0, 6, 0, 0);
+
+        inner.addView(ligneHaut);
+        inner.addView(tvHeure);
         inner.addView(tvStock);
 
         if (med.getDateFin() != null && !med.getDateFin().isEmpty()) {
             TextView tvFin = new TextView(this);
-            tvFin.setText("📅 Jusqu'au " + med.getDateFin());
+            tvFin.setText("Jusqu'au " + med.getDateFin());
             tvFin.setTextSize(12f);
             tvFin.setTextColor(Color.parseColor("#94A3B8"));
             tvFin.setPadding(0, 4, 0, 0);
@@ -530,6 +556,7 @@ public class MainActivity extends AppCompatActivity {
         intent.putExtra("photoUri", med.getPhotoUri());
         intent.putExtra("notes", med.getNotes());
         intent.putExtra("stock", med.getStock());
+        intent.putExtra("pris", med.isPris());
         launcherAjout.launch(intent);
     }
 }

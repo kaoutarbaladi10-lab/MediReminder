@@ -32,7 +32,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="💊 COMPRIMÉS"
+                android:text="COMPRIMÉS"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:textColor="@color/textGray"
@@ -91,7 +91,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="⏱️ REPORT (SNOOZE)"
+                android:text="REPORT (SNOOZE)"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:textColor="@color/textGray"
@@ -157,7 +157,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="🌙 APPARENCE"
+                android:text="APPARENCE"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:textColor="@color/textGray"

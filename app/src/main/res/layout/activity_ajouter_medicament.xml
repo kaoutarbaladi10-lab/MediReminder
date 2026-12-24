@@ -11,7 +11,6 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Titre (ID ajouté pour le mode Modification) -->
         <TextView
             android:id="@+id/tvTitreAjout"
             android:layout_width="match_parent"
@@ -20,17 +19,18 @@
             android:textSize="22sp"
             android:textStyle="bold"
             android:textColor="@color/textDark"
-            android:layout_marginBottom="12dp"/>
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="16dp"/>
 
-        <!-- Zone photo pointillée -->
+        <!-- Zone photo -->
         <LinearLayout
             android:id="@+id/zonePhoto"
             android:layout_width="match_parent"
-            android:layout_height="140dp"
+            android:layout_height="160dp"
             android:orientation="vertical"
             android:gravity="center"
             android:background="@drawable/bg_photo_dashed"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="20dp">
             <ImageView
                 android:id="@+id/imageMedicament"
                 android:layout_width="match_parent"
@@ -48,109 +48,136 @@
         </LinearLayout>
 
         <!-- Nom -->
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="Nom du médicament" android:textStyle="bold" android:textColor="@color/textDark" android:layout_marginBottom="4dp"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Nom du médicament *"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="@color/textDark"
+            android:layout_marginBottom="6dp"/>
         <EditText
             android:id="@+id/editNom"
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:hint="Ex : Paracétamol"
             android:background="@drawable/bg_field"
-            android:padding="12dp"
-            android:layout_marginBottom="12dp"/>
+            android:padding="14dp"
+            android:layout_marginBottom="14dp"/>
 
         <!-- Dosage -->
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="Dosage" android:textStyle="bold" android:textColor="@color/textDark" android:layout_marginBottom="4dp"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Dosage *"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="@color/textDark"
+            android:layout_marginBottom="6dp"/>
         <EditText
             android:id="@+id/editDosage"
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:hint="Ex : 500 mg"
             android:background="@drawable/bg_field"
-            android:padding="12dp"
-            android:layout_marginBottom="12dp"/>
+            android:padding="14dp"
+            android:layout_marginBottom="14dp"/>
 
-        <!-- Nombre de comprimés -->
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="Nombre de comprimés" android:textStyle="bold" android:textColor="@color/textDark" android:layout_marginBottom="4dp"/>
-        <EditText
-            android:id="@+id/editStock"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:hint="Ex : 20"
-            android:inputType="number"
-            android:maxLength="4"
-            android:background="@drawable/bg_field"
-            android:padding="12dp"
-            android:layout_marginBottom="12dp"/>
-
-        <!-- Date et Heure côte à côte -->
+        <!-- Heure + Fréquence -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="12dp">
+            android:layout_marginBottom="14dp">
 
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="6dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Heure" android:textStyle="bold" android:textColor="@color/textDark" android:layout_marginBottom="4dp"/>
-                <EditText android:id="@+id/editHeure" android:layout_width="match_parent" android:layout_height="52dp"
-                    android:hint="08:00" android:background="@drawable/bg_field" android:padding="12dp" android:focusable="false"/>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:layout_marginEnd="6dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Heure"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/textDark"
+                    android:layout_marginBottom="6dp"/>
+                <EditText
+                    android:id="@+id/editHeure"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:hint="08:00"
+                    android:background="@drawable/bg_field"
+                    android:padding="14dp"
+                    android:focusable="false"/>
             </LinearLayout>
 
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="6dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Fréquence" android:textStyle="bold" android:textColor="@color/textDark" android:layout_marginBottom="4dp"/>
-                <Spinner android:id="@+id/spinnerFrequence" android:layout_width="match_parent" android:layout_height="52dp"
-                    android:background="@drawable/bg_field" android:padding="8dp"/>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:layout_marginStart="6dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Fréquence"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/textDark"
+                    android:layout_marginBottom="6dp"/>
+                <Spinner
+                    android:id="@+id/spinnerFrequence"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_field"
+                    android:padding="8dp"/>
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Intervalle entre les prises (visible si fréquence > 1) -->
+        <!-- Intervalle -->
         <LinearLayout
             android:id="@+id/zoneIntervalle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginBottom="12dp"
+            android:layout_marginBottom="14dp"
             android:visibility="gone">
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Intervalle entre les prises (heures)"
+                android:textSize="13sp"
                 android:textStyle="bold"
                 android:textColor="@color/textDark"
-                android:layout_marginBottom="4dp"/>
-
+                android:layout_marginBottom="6dp"/>
             <EditText
                 android:id="@+id/editIntervalle"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:hint="Ex : 8"
+                android:hint="Ex : 6"
                 android:inputType="number"
                 android:maxLength="2"
                 android:background="@drawable/bg_field"
-                android:padding="12dp"/>
+                android:padding="14dp"/>
         </LinearLayout>
 
-        <!-- Durée du traitement -->
+        <!-- Durée -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Durée du traitement"
+            android:textSize="13sp"
             android:textStyle="bold"
             android:textColor="@color/textDark"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="4dp"/>
-
+            android:layout_marginBottom="6dp"/>
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="12dp">
-
+            android:layout_marginBottom="14dp">
             <Spinner
                 android:id="@+id/spinnerDuree"
                 android:layout_width="0dp"
@@ -158,7 +185,6 @@
                 android:layout_weight="1"
                 android:background="@drawable/bg_field"
                 android:padding="8dp"/>
-
             <EditText
                 android:id="@+id/editDureeValeur"
                 android:layout_width="0dp"
@@ -169,12 +195,38 @@
                 android:inputType="number"
                 android:maxLength="3"
                 android:background="@drawable/bg_field"
-                android:padding="12dp"/>
+                android:padding="14dp"/>
         </LinearLayout>
 
+        <!-- Stock -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Stock initial (comprimés)"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="@color/textDark"
+            android:layout_marginBottom="6dp"/>
+        <EditText
+            android:id="@+id/editStock"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:hint="Ex : 20"
+            android:inputType="number"
+            android:maxLength="3"
+            android:background="@drawable/bg_field"
+            android:padding="14dp"
+            android:layout_marginBottom="14dp"/>
+
         <!-- Notes -->
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="Notes (optionnel)" android:textStyle="bold" android:textColor="@color/textDark" android:layout_marginBottom="4dp"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Notes (optionnel)"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="@color/textDark"
+            android:layout_marginBottom="6dp"/>
         <EditText
             android:id="@+id/editNotes"
             android:layout_width="match_parent"
@@ -182,15 +234,15 @@
             android:hint="Ex : à prendre après le repas"
             android:gravity="top"
             android:background="@drawable/bg_field"
-            android:padding="12dp"
-            android:layout_marginBottom="20dp"/>
+            android:padding="14dp"
+            android:layout_marginBottom="24dp"/>
 
-        <!-- Bouton Ajouter / Enregistrer -->
         <Button
             android:id="@+id/btnAjouter"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:text="Ajouter le médicament"
+            android:textSize="16sp"
             android:textStyle="bold"
             android:textColor="#FFFFFF"
             android:background="@drawable/bg_button_blue"/>
