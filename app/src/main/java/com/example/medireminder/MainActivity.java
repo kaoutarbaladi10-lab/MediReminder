@@ -158,11 +158,14 @@ public class MainActivity extends AppCompatActivity {
             findViewById(onglets[i]).setOnClickListener(v -> {
                 for (int j = 0; j < 4; j++) {
                     findViewById(pages[j]).setVisibility(j == k ? View.VISIBLE : View.GONE);
-                    findViewById(onglets[j]).setAlpha(j == k ? 1f : 0.45f);
+                    LinearLayout item = findViewById(onglets[j]);
+                    int couleur = getColor(j == k ? R.color.bluePrimary : R.color.textGray);
+                    ((ImageView) item.getChildAt(0)).setColorFilter(couleur);
+                    ((TextView) item.getChildAt(1)).setTextColor(couleur);
                 }
             });
         }
-        findViewById(R.id.navAccueil).performClick();
+        findViewById(getIntent().getIntExtra("onglet", R.id.navAccueil)).performClick();
         findViewById(R.id.btnPlus2).setOnClickListener(v -> btnPlus.performClick());
         findViewById(R.id.btnCloche).setOnClickListener(v -> startActivity(new Intent(this, ParametresRappelActivity.class)));
         findViewById(R.id.btnModeRappel).setOnClickListener(v -> startActivity(new Intent(this, ParametresRappelActivity.class)));

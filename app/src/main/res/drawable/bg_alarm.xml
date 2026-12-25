@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item><shape><gradient android:angle="270" android:startColor="#0B3A9E" android:endColor="#1765E8"/></shape></item><item android:drawable="@drawable/deco_rays" android:gravity="top|left" android:width="80dp" android:height="80dp" android:top="110dp" android:left="40dp"/><item android:drawable="@drawable/deco_wave" android:gravity="bottom|fill_horizontal" android:width="400dp" android:height="170dp"/></layer-list>

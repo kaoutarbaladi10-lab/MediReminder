@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
 <item><shape android:shape="ring" android:innerRadiusRatio="2.4" android:thickness="12dp" android:useLevel="false"><solid android:color="@color/separator"/></shape></item>
-<item><rotate android:fromDegrees="270" android:toDegrees="270"><shape android:shape="ring" android:innerRadiusRatio="2.4" android:thickness="12dp" android:useLevel="true"><solid android:color="@color/bluePrimary"/></shape></rotate></item></layer-list>
+<item><rotate android:fromDegrees="270" android:toDegrees="270"><shape android:shape="ring" android:innerRadiusRatio="2.4" android:thickness="12dp" android:useLevel="true"><gradient android:type="sweep" android:startColor="#1556D6" android:endColor="#22B8A0"/></shape></rotate></item></layer-list>
