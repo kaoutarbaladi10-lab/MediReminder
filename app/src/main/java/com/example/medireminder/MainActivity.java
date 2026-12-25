@@ -34,7 +34,7 @@ import android.annotation.SuppressLint;
 public class MainActivity extends AppCompatActivity {
 
     private LinearLayout containerRappels;
-    private TextView statTotal, statPris, statRestants;
+
     private final List<Rappel> rappels = new ArrayList<>();
     private MedicamentRepository repo;
 
@@ -138,9 +138,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         containerRappels = findViewById(R.id.containerRappels);
-        statTotal = findViewById(R.id.statTotal);
-        statPris = findViewById(R.id.statPris);
-        statRestants = findViewById(R.id.statRestants);
+
         repo = new MedicamentRepository(getApplicationContext());
 
         ImageView btnPlus = findViewById(R.id.btnPlus);
@@ -387,10 +385,17 @@ public class MainActivity extends AppCompatActivity {
         super.onStop();
         unregisterReceiver(refreshReceiver);
     }
+    private int couleurCarte() {
+        boolean sombre = (getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        return sombre ? 0xFF1E293B : 0xFFFFFFFF;
+    }
 
     private void afficherRappel(Rappel rappel) {
         Medicament med = rappel.getMedicament();
         View v = getLayoutInflater().inflate(R.layout.item_rappel, containerRappels, false);
+        v.setBackgroundColor(couleurCarte());
         ((TextView) v.findViewById(R.id.tvNom)).setText(med.getNom());
         String type = getSharedPreferences("types", MODE_PRIVATE).getString(med.getNom(), "Comprimé");
         ((TextView) v.findViewById(R.id.tvDetail)).setText(type + ", " + med.getDosage());

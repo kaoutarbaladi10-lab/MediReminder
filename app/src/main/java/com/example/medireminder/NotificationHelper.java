@@ -37,7 +37,6 @@ public class NotificationHelper {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        // Action "Marquer comme pris"
         Intent actionIntent = new Intent(context, ReminderReceiver.class);
         actionIntent.setAction("ACTION_MARQUER_PIS");
         actionIntent.putExtra("medId", medId);
@@ -52,7 +51,6 @@ public class NotificationHelper {
                 .setContentText(nom + " (" + dosage + ") à " + heure)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
-                .setOngoing(true) // <-- AJOUT : notification persistante tant que non traitée
                 .setVibrate(new long[]{0, 500, 250, 500})
                 .setContentIntent(contentIntent)
                 .addAction(android.R.drawable.ic_menu_edit, "Marquer comme pris", actionPending);

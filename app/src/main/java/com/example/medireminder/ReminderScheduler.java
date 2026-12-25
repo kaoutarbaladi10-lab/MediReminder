@@ -53,7 +53,6 @@ public class ReminderScheduler {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager != null) alarmManager.cancel(pending);
 
-        // Annule aussi un éventuel report en cours
         PendingIntent pendingReport = PendingIntent.getBroadcast(
                 context, medId + 5000, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
@@ -71,7 +70,6 @@ public class ReminderScheduler {
             intent.putExtra("nom", nom);
             intent.putExtra("dosage", dosage);
             intent.putExtra("heure", heure);
-            // Marqueur important : ce receiver est un report, donc il ne doit PAS replanifier l'alarme normale
             intent.putExtra("isReport", true);
 
             PendingIntent pending = PendingIntent.getBroadcast(
