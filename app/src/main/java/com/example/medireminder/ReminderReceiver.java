@@ -29,7 +29,6 @@ public class ReminderReceiver extends BroadcastReceiver {
                             med.setStock(nouveauStock);
                             repo.update(med);
 
-                            // Mettre à jour le stock sur toutes les lignes du même médicament
                             repo.updateStockParGroupe(med.getNom(), med.getDosage(), med.getFrequence(), nouveauStock);
 
                             Intent refresh = new Intent("com.example.medireminder.REFRESH_UI");
@@ -63,7 +62,6 @@ public class ReminderReceiver extends BroadcastReceiver {
                     return;
                 }
 
-                // Si le médicament est déjà pris → on ne notifie plus
                 if (med.isPris()) {
                     Log.d("TEST_ROOM", "Déjà pris, on arrête");
                     return;
@@ -82,7 +80,6 @@ public class ReminderReceiver extends BroadcastReceiver {
                     return;
                 }
 
-                // Afficher la notification ou l'alarme
                 if (ModeRappel.isAlarme(context)) {
                     Intent serviceIntent = new Intent(context, AlarmService.class);
                     serviceIntent.putExtra("medId", medId);
@@ -98,12 +95,10 @@ public class ReminderReceiver extends BroadcastReceiver {
                     NotificationHelper.showNotification(context, medId, nom, dosage, heure);
                 }
 
-                // Si c'est l'alarme normale (pas un report) → replanifier pour le lendemain
                 if (!isReport) {
                     ReminderScheduler.schedule(context, medId, nom, dosage, heure);
                 }
 
-                // (tant que le médicament n'est pas marqué pris)
                 int snooze = new PreferencesHelper(context).getSnoozeMinutes();
                 ReminderScheduler.reporter(context, medId, nom, dosage, heure, snooze);
                 Log.d("TEST_ROOM", "Rappel auto programmé dans " + snooze + " min");

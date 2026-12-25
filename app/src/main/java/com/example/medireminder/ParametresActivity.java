@@ -9,13 +9,13 @@ import android.widget.RadioGroup;
 import android.widget.Switch;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
+
 
 public class ParametresActivity extends AppCompatActivity {
 
     private EditText editSeuil;
     private RadioGroup groupeSnooze;
-    private Switch switchSombre;
+
     private PreferencesHelper prefs;
 
     @Override
@@ -27,7 +27,6 @@ public class ParametresActivity extends AppCompatActivity {
 
         editSeuil = findViewById(R.id.editSeuil);
         groupeSnooze = findViewById(R.id.groupeSnooze);
-        switchSombre = findViewById(R.id.switchSombre);
         Button btnEnregistrer = findViewById(R.id.btnEnregistrerParametres);
 
         // Charger les valeurs actuelles
@@ -44,7 +43,6 @@ public class ParametresActivity extends AppCompatActivity {
             ((RadioButton) findViewById(R.id.radioSnooze30)).setChecked(true);
         }
 
-        switchSombre.setChecked(prefs.isModeSombre());
 
         // Enregistrer
         btnEnregistrer.setOnClickListener(v -> enregistrer());
@@ -84,12 +82,6 @@ public class ParametresActivity extends AppCompatActivity {
         else if (checkedId == R.id.radioSnooze30) snooze = 30;
         prefs.setSnoozeMinutes(snooze);
 
-        // Mode sombre
-        boolean sombre = switchSombre.isChecked();
-        prefs.setModeSombre(sombre);
-        AppCompatDelegate.setDefaultNightMode(sombre
-                ? AppCompatDelegate.MODE_NIGHT_YES
-                : AppCompatDelegate.MODE_NIGHT_NO);
 
         Toast.makeText(this, "Paramètres enregistrés", Toast.LENGTH_SHORT).show();
         finish();

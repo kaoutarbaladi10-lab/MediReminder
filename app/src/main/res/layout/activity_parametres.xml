@@ -152,38 +152,7 @@
                 </RadioGroup>
             </LinearLayout>
 
-            <!-- APPARENCE -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="APPARENCE"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:textColor="@color/textGray"
-                android:layout_marginBottom="8dp"/>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:background="@drawable/bg_field"
-                android:padding="16dp"
-                android:layout_marginBottom="20dp">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Mode sombre"
-                    android:textStyle="bold"
-                    android:textColor="@color/textDark"/>
-
-                <Switch
-                    android:id="@+id/switchSombre"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"/>
-            </LinearLayout>
 
             <Button
                 android:id="@+id/btnEnregistrerParametres"
